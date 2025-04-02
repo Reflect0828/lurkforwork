@@ -2,10 +2,14 @@ import { BACKEND_PORT } from "./config.js";
 // A helper you may want to use when uploading new images to the server.
 import { fileToDataUrl } from "./helpers.js";
 import {
-  fileToDataUrl,
-  showError,
-  hideError,
-  switchToHome,
+    fileToDataUrl,
+    formatDate,
+    showError,
+    hideError,
+    switchToRegister,
+    switchToLogin,
+    switchToHome,
+    logout,
 } from "./helpers.js";
 
 // API URL from config.js
