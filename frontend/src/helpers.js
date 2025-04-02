@@ -29,3 +29,17 @@ export function fileToDataUrl(file) {
     reader.readAsDataURL(file);
     return dataUrlPromise;
 }
+
+/**
+ * Format a date or timestamp to DD/MM/YYYY
+ * @param {Date|number|string} date - Date object, timestamp or date string
+ * @returns {string} Formatted date string
+ */
+function formatDate(date) {
+    const d = new Date(date);
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+  
+    return `${day}/${month}/${year}`;
+  }
