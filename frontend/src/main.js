@@ -1,8 +1,65 @@
-import { BACKEND_PORT } from './config.js';
+import { BACKEND_PORT } from "./config.js";
 // A helper you may want to use when uploading new images to the server.
-import { fileToDataUrl } from './helpers.js';
+import { fileToDataUrl } from "./helpers.js";
 
 // API URL from config.js
 const API_URL = `http://localhost:${BACKEND_PORT}`;
 console.log("API URL set to:", API_URL);
 
+//login API function
+const loginUser = (email, password) => {
+  console.log("Attempting to login with:", { email, password: "****" });
+
+  return fetch(`${API_URL}/auth/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    credentials: "omit",
+    body: JSON.stringify({ email, password }),
+  })
+    .then((response) => {
+      console.log("Login response status:", response.status);
+      if (!response.ok) {
+        if (response.status === 400) {
+          throw new Error("Invalid email or password. Please try again.");
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+      }
+      return response.json();
+    })
+    .then((data) => {
+      console.log("Login response data:", data);
+      if (!data || !data.token || !data.userId) {
+        throw new Error(
+          "Invalid response from server. Missing token or userId."
+        );
+      }
+      return data;
+    })
+    .catch((error) => {
+      console.error("Login error:", error);
+      throw error;
+    });
+};
+
+// Login Form Submission
+loginForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+
+  loginUser(email, password)
+    .then((data) => {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userId", data.userId);
+      loginForm.reset();
+      switchToHome();
+    })
+    .catch((error) => {
+      showError(error.message);
+    });
+});

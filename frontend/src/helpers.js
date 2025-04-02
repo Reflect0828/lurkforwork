@@ -48,62 +48,62 @@ function formatDate(date) {
  * Switch to register screen
  */
 function switchToRegister() {
-    const loginScreen = document.getElementById('login-screen');
-    const registerScreen = document.getElementById('register-screen');
-    
-    if (loginScreen && registerScreen) {
-      loginScreen.classList.add('hidden');
-      registerScreen.classList.remove('hidden');
-    }
-  }
-  
-  /**
-   * Switch to login screen
-   */
-  function switchToLogin() {
-    const loginScreen = document.getElementById('login-screen');
-    const registerScreen = document.getElementById('register-screen');
-    
-    if (loginScreen && registerScreen) {
-      registerScreen.classList.add('hidden');
-      loginScreen.classList.remove('hidden');
-    }
-  }
-  
-  /**
-   * Switch to home screen
-   */
-  function switchToHome() {
-    const loginScreen = document.getElementById('login-screen');
-    const registerScreen = document.getElementById('register-screen');
-    const homeScreen = document.getElementById('home-screen');
-    const profileScreen = document.getElementById('profile-screen');
-    
-    if (loginScreen && registerScreen && homeScreen && profileScreen) {
-      loginScreen.classList.add('hidden');
-      registerScreen.classList.add('hidden');
-      homeScreen.classList.remove('hidden');
-      profileScreen.classList.add('hidden');
-    }
-  }
+  const loginScreen = document.getElementById("login-screen");
+  const registerScreen = document.getElementById("register-screen");
 
-  /**
+  if (loginScreen && registerScreen) {
+    loginScreen.classList.add("hidden");
+    registerScreen.classList.remove("hidden");
+  }
+}
+
+/**
+ * Switch to login screen
+ */
+function switchToLogin() {
+  const loginScreen = document.getElementById("login-screen");
+  const registerScreen = document.getElementById("register-screen");
+
+  if (loginScreen && registerScreen) {
+    registerScreen.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+  }
+}
+
+/**
+ * Switch to home screen
+ */
+function switchToHome() {
+  const loginScreen = document.getElementById("login-screen");
+  const registerScreen = document.getElementById("register-screen");
+  const homeScreen = document.getElementById("home-screen");
+  const profileScreen = document.getElementById("profile-screen");
+
+  if (loginScreen && registerScreen && homeScreen && profileScreen) {
+    loginScreen.classList.add("hidden");
+    registerScreen.classList.add("hidden");
+    homeScreen.classList.remove("hidden");
+    profileScreen.classList.add("hidden");
+  }
+}
+
+/**
  * Logout user and return to login screen
  */
 
 function logout() {
-    // Clear the token from localStorage
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-  
-    // Return to login screen
-    const homeScreen = document.getElementById('home-screen');
-    const profileScreen = document.getElementById('profile-screen');
-    const loginScreen = document.getElementById('login-screen');
-    
-    if (homeScreen && profileScreen && loginScreen) {
-      homeScreen.classList.add('hidden');
-      profileScreen.classList.add('hidden');
-      loginScreen.classList.remove('hidden');
-    }
+  // Clear the token from localStorage
+  localStorage.removeItem("token");
+  localStorage.removeItem("userId");
+
+  // Return to login screen
+  const homeScreen = document.getElementById("home-screen");
+  const profileScreen = document.getElementById("profile-screen");
+  const loginScreen = document.getElementById("login-screen");
+
+  if (homeScreen && profileScreen && loginScreen) {
+    homeScreen.classList.add("hidden");
+    profileScreen.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
   }
+}
