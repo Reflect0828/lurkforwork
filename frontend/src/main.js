@@ -1,6 +1,12 @@
 import { BACKEND_PORT } from "./config.js";
 // A helper you may want to use when uploading new images to the server.
 import { fileToDataUrl } from "./helpers.js";
+import {
+    fileToDataUrl,
+    showError,
+    hideError,
+    switchToHome,
+  } from './helpers.js';
 
 // API URL from config.js
 const API_URL = `http://localhost:${BACKEND_PORT}`;
@@ -63,3 +69,79 @@ loginForm.addEventListener("submit", (e) => {
       showError(error.message);
     });
 });
+
+//register API function
+const registerUser = (email, name, password) => {
+  console.log("Attempting to register with:", {
+    email,
+    name,
+    password: "****",
+  });
+
+  return fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    credentials: "omit",
+    body: JSON.stringify({ email, name, password }),
+  })
+    .then((response) => {
+      console.log("Register response status:", response.status);
+      if (!response.ok) {
+        if (response.status === 400) {
+          throw new Error(
+            "Email already exists. Please use a different email address."
+          );
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+      }
+      return response.json();
+    })
+    .then((data) => {
+      console.log("Register response data:", data);
+      if (!data || !data.token || !data.userId) {
+        throw new Error(
+          "Invalid response from server. Missing token or userId."
+        );
+      }
+      return data;
+    })
+    .catch((error) => {
+      console.error("Registration error:", error);
+      throw error;
+    });
+};
+
+// Register Form Submission
+registerForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("register-email").value;
+  const name = document.getElementById("register-name").value;
+  const password = document.getElementById("register-password").value;
+  const confirmPassword = document.getElementById(
+    "register-confirm-password"
+  ).value;
+
+  if (password !== confirmPassword) {
+    showError("Passwords do not match");
+    return;
+  }
+
+  registerUser(email, name, password)
+    .then((data) => {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userId", data.userId);
+      registerForm.reset();
+      switchToHome();
+    })
+    .catch((error) => {
+      showError(error.message);
+    });
+});
+
+// Close Error Popup
+closeBtn.addEventListener("click", hideError);
