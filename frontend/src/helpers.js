@@ -107,3 +107,38 @@ function logout() {
     loginScreen.classList.remove("hidden");
   }
 }
+
+/**
+ * Show error message popup
+ * @param {string} message - Error message to display
+ */
+function showError(message) {
+  const errorMessage = document.getElementById("error-message");
+  const errorPopup = document.getElementById("error-popup");
+
+  if (errorMessage && errorPopup) {
+    errorMessage.textContent = message;
+    errorPopup.classList.remove("hidden");
+  }
+}
+
+/**
+ * Hide error message popup
+ */
+function hideError() {
+  const errorPopup = document.getElementById("error-popup");
+  if (errorPopup) {
+    errorPopup.classList.add("hidden");
+  }
+}
+
+export {
+    fileToDataUrl,
+    formatDate,
+    showError,
+    hideError,
+    switchToRegister,
+    switchToLogin,
+    switchToHome,
+    logout,
+  };
