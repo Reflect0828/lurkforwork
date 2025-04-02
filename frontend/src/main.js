@@ -2,14 +2,14 @@ import { BACKEND_PORT } from "./config.js";
 // A helper you may want to use when uploading new images to the server.
 import { fileToDataUrl } from "./helpers.js";
 import {
-    fileToDataUrl,
-    formatDate,
-    showError,
-    hideError,
-    switchToRegister,
-    switchToLogin,
-    switchToHome,
-    logout,
+  fileToDataUrl,
+  formatDate,
+  showError,
+  hideError,
+  switchToRegister,
+  switchToLogin,
+  switchToHome,
+  logout,
 } from "./helpers.js";
 
 // API URL from config.js
@@ -149,3 +149,41 @@ registerForm.addEventListener("submit", (e) => {
 
 // Close Error Popup
 closeBtn.addEventListener("click", hideError);
+
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("DOM loaded, checking for saved token");
+  
+    //Check if the user is logged in
+    const token = localStorage.getItem("token");
+    if (token) {
+      console.log("Token found in localStorage, switching to home");
+      switchToHome();
+    } else {
+      console.log("No token found, staying on login screen");
+    }
+  
+    // Navigation Between Forms
+    showRegisterLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchToRegister();
+    });
+  
+    showLoginLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchToLogin();
+    });
+  
+    // Logout Button
+    logoutBtn.addEventListener("click", logout);
+  });
+  
+  // Helper function to check token status
+  const checkAuthToken = () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.error("No token found, user must login");
+      switchToLogin();
+      return false;
+    }
+    return true;
+  };
