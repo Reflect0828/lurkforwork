@@ -1,1 +1,1 @@
-export const BACKEND_PORT = 5005
+const BACKEND_PORT = 5005
