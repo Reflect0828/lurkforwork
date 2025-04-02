@@ -6,7 +6,7 @@
  *   https://developer.mozilla.org/en-US/docs/Web/API/File
  *   https://developer.mozilla.org/en-US/docs/Web/API/FileReader
  *   https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
- * 
+ *
  * Example Usage:
  *   const file = document.querySelector('input[type="file"]').files[0];
  *   console.log(fileToDataUrl(file));
@@ -14,20 +14,20 @@
  * @return {Promise<string>} Promise which resolves to the file as a data url.
  */
 export function fileToDataUrl(file) {
-    const validFileTypes = [ 'image/jpeg', 'image/png', 'image/jpg' ]
-    const valid = validFileTypes.find(type => type === file.type);
-    // Bad data, let's walk away.
-    if (!valid) {
-        throw Error('provided file is not a png, jpg or jpeg image.');
-    }
-    
-    const reader = new FileReader();
-    const dataUrlPromise = new Promise((resolve,reject) => {
-        reader.onerror = reject;
-        reader.onload = () => resolve(reader.result);
-    });
-    reader.readAsDataURL(file);
-    return dataUrlPromise;
+  const validFileTypes = ["image/jpeg", "image/png", "image/jpg"];
+  const valid = validFileTypes.find((type) => type === file.type);
+  // Bad data, let's walk away.
+  if (!valid) {
+    throw Error("provided file is not a png, jpg or jpeg image.");
+  }
+
+  const reader = new FileReader();
+  const dataUrlPromise = new Promise((resolve, reject) => {
+    reader.onerror = reject;
+    reader.onload = () => resolve(reader.result);
+  });
+  reader.readAsDataURL(file);
+  return dataUrlPromise;
 }
 
 /**
@@ -36,10 +36,10 @@ export function fileToDataUrl(file) {
  * @returns {string} Formatted date string
  */
 function formatDate(date) {
-    const d = new Date(date);
-    const day = String(d.getDate()).padStart(2, "0");
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = d.getFullYear();
-  
-    return `${day}/${month}/${year}`;
-  }
+  const d = new Date(date);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+
+  return `${day}/${month}/${year}`;
+}
