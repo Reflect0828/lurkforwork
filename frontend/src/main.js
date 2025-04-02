@@ -36,7 +36,10 @@ const loginUser = (email, password) => {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
       }
-      return response.json();
+      return response.json().catch((err) => {
+        console.error("Error parsing JSON:", err);
+        throw new Error("Failed to parse server response");
+      });
     })
     .then((data) => {
       console.log("Login response data:", data);
