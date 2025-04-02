@@ -82,6 +82,7 @@ const registerUser = (email, name, password) => {
     name,
     password: "****",
   });
+  console.log("Request URL:", `${API_URL}/auth/register`);
 
   return fetch(`${API_URL}/auth/register`, {
     method: "POST",
@@ -94,6 +95,8 @@ const registerUser = (email, name, password) => {
   })
     .then((response) => {
       console.log("Register response status:", response.status);
+
+      // Check if the response is successful
       if (!response.ok) {
         if (response.status === 400) {
           throw new Error(
@@ -103,15 +106,22 @@ const registerUser = (email, name, password) => {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
       }
-      return response.json();
+
+      return response.json().catch((err) => {
+        console.error("Error parsing JSON:", err);
+        throw new Error("Failed to parse server response");
+      });
     })
     .then((data) => {
       console.log("Register response data:", data);
+
+      // Check if data contains token and userId
       if (!data || !data.token || !data.userId) {
         throw new Error(
           "Invalid response from server. Missing token or userId."
         );
       }
+
       return data;
     })
     .catch((error) => {
