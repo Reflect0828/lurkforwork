@@ -133,12 +133,12 @@ function hideError() {
 }
 
 export {
-    fileToDataUrl,
-    formatDate,
-    showError,
-    hideError,
-    switchToRegister,
-    switchToLogin,
-    switchToHome,
-    logout,
-  };
+  fileToDataUrl,
+  formatDate,
+  showError,
+  hideError,
+  switchToRegister,
+  switchToLogin,
+  switchToHome,
+  logout,
+};
