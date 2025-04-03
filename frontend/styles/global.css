@@ -288,3 +288,99 @@ button {
     border-radius: 4px;
 }
 
+.no-image {
+    background-color: #f0f2f5;
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #666;
+    border-radius: 4px;
+}
+
+.job-title {
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.job-details {
+    margin-bottom: 10px;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.job-description {
+    margin-bottom: 15px;
+    white-space: pre-line;
+}
+
+.job-footer {
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-top: 1px solid #f0f2f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.job-stats {
+    display: flex;
+    gap: 20px;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.job-likes,
+.job-comments {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.job-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-like,
+.btn-comment {
+    padding: 6px 12px;
+    background-color: #f0f2f5;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #333;
+    cursor: pointer;
+}
+
+.btn-like:hover,
+.btn-comment:hover {
+    background-color: #e4e6e8;
+}
+
+.btn-like.liked {
+    background-color: #0a66c2;
+    color: white;
+}
+
+/* Likes and Comments Panels */
+.likes-panel,
+.comments-panel {
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-top: 1px solid #f0f2f5;
+}
+
+.likes-panel h4,
+.comments-panel h4 {
+    margin-bottom: 10px;
+    font-size: 1rem;
+    color: #333;
+}
+
+.likes-list,
+.comments-list {
+    list-style: none;
+    padding: 0;
+}
+
