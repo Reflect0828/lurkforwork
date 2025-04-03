@@ -81,7 +81,7 @@
         </div>
       </div>
 
-      <!-- Home Screen -->
+      <!-- Home Screen (Initially Hidden) -->
       <div id="home-screen" class="main-screen hidden">
         <header>
           <h1>LurkForWork</h1>
@@ -90,15 +90,24 @@
         <main>
           <div id="feed-container">
             <h2>Your Feed</h2>
+            <button id="add-job-btn" class="btn btn-primary add-job-btn">
+              Post a New Job
+            </button>
             <div id="job-feed" class="job-feed">
-              <!-- Jobs will be inserted here -->
+              <!-- Jobs will be dynamically inserted here -->
+              <div class="empty-feed-message">
+                <p>There are no jobs in your feed. Try watching some users!</p>
+              </div>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div id="pagination-controls" class="pagination-controls hidden">
+              <button id="prev-page" class="btn btn-secondary">Previous</button>
+              <button id="next-page" class="btn btn-secondary">Next</button>
             </div>
           </div>
         </main>
       </div>
     </div>
-
-    <!-- Scripts -->
-    <script type="module" src="./main.js"></script>
   </body>
 </html>
