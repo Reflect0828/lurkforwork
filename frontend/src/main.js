@@ -850,6 +850,11 @@ const createJobCard = (job) => {
           );
           likeElements.forEach((element) => {
             element.textContent = userData.name || `User ${like.userId}`;
+
+            // Add click event to like user
+            element.addEventListener("click", () => {
+              showUserProfile(like.userId);
+            });
           });
         })
         .catch((error) => {
@@ -870,6 +875,11 @@ const createJobCard = (job) => {
           );
           commentElements.forEach((element) => {
             element.textContent = userData.name || `User ${comment.userId}`;
+
+            // Add click event to comment user
+            element.addEventListener("click", () => {
+              showUserProfile(comment.userId);
+            });
           });
         })
         .catch((error) => {
