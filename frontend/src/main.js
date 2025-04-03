@@ -708,6 +708,104 @@ const hideWatchUserModal = () => {
   watchUserModal.classList.add("hidden");
 };
 
+// Show add job modal
+const showAddJobModal = () => {
+  // Clear form
+  addJobForm.reset();
+
+  // Set default date
+  setDefaultDate();
+
+  // Show modal
+  addJobModal.classList.remove("hidden");
+};
+
+// Hide add job modal
+const hideAddJobModal = () => {
+  addJobModal.classList.add("hidden");
+};
+
+// Show update job modal with pre-filled data
+const showUpdateJobModal = (job) => {
+  // Set job ID in hidden field
+  updateJobId.value = job.id;
+
+  // Pre-fill form with job data
+  updateJobTitle.value = job.title;
+
+  // Format date for input (YYYY-MM-DD)
+  const startDate = new Date(job.start);
+  const formattedDate = startDate.toISOString().substr(0, 10);
+  updateJobStartDate.value = formattedDate;
+
+  updateJobDescription.value = job.description;
+
+  // Show modal
+  updateJobModal.classList.remove("hidden");
+};
+
+// Hide update job modal
+const hideUpdateJobModal = () => {
+  updateJobModal.classList.add("hidden");
+};
+
+// Show delete confirmation dialog
+const showDeleteConfirmation = (jobId) => {
+  // Create confirmation dialog
+  const confirmDialog = document.createElement("div");
+  confirmDialog.className = "confirm-dialog";
+  confirmDialog.innerHTML = `
+          <div class="confirm-dialog-content">
+              <div class="confirm-dialog-text">
+                  Are you sure you want to delete this job posting?
+              </div>
+              <div class="confirm-dialog-buttons">
+                  <button class="btn-confirm">Yes, Delete</button>
+                  <button class="btn-cancel">Cancel</button>
+              </div>
+          </div>
+      `;
+
+  // Add dialog to the body
+  document.body.appendChild(confirmDialog);
+
+  // Add event listeners
+  const confirmBtn = confirmDialog.querySelector(".btn-confirm");
+  const cancelBtn = confirmDialog.querySelector(".btn-cancel");
+
+  confirmBtn.addEventListener("click", () => {
+    // Delete job
+    deleteJob(jobId)
+      .then(() => {
+        console.log(`Job ${jobId} deleted successfully`);
+
+        // Remove dialog
+        document.body.removeChild(confirmDialog);
+
+        // Refresh feed to update the UI
+        loadFeed();
+      })
+      .catch((error) => {
+        showError(`Failed to delete job: ${error.message}`);
+
+        // Remove dialog
+        document.body.removeChild(confirmDialog);
+      });
+  });
+
+  cancelBtn.addEventListener("click", () => {
+    // Just remove the dialog
+    document.body.removeChild(confirmDialog);
+  });
+
+  // Close when clicking outside the dialog content
+  confirmDialog.addEventListener("click", (e) => {
+    if (e.target === confirmDialog) {
+      document.body.removeChild(confirmDialog);
+    }
+  });
+};
+
 // Toggle likes panel visibility
 const toggleLikesPanel = (jobCard) => {
   const likesPanel = jobCard.querySelector(".likes-panel");
