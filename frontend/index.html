@@ -1,28 +1,324 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LurkForWork</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- You can add your styles and scripts here -->
-    <link rel="stylesheet" type="text/css" media="screen" href="styles/global.css" />
-</head>
-<body>
-    <!-- This is an example app structure, you can modify this as much as you choose --> 
-    <header>
-        <h1>lurkforwork.com</h1>
-        <nav>
-            <li class="nav-item">Item</li>
-            <li class="nav-item">Item</li>
-        </nav>
-    </header>
-    <main role="main">
-        <!-- app goes here --> 
-    </main>
-    <footer>
-        <p>&copy; lurkforwork.com</p>
-    </footer>
-    <script type="module" src="src/main.js"></script>
-</body>
+    <link rel="stylesheet" href="styles/global.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Login Screen -->
+      <div id="login-screen" class="auth-screen">
+        <div class="auth-container">
+          <h1>LurkForWork</h1>
+          <div class="auth-box">
+            <h2>Login</h2>
+            <form id="login-form">
+              <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p>
+              Don't have an account? <a href="#" id="show-register">Register</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register Screen -->
+      <div id="register-screen" class="auth-screen hidden">
+        <div class="auth-container">
+          <h1>LurkForWork</h1>
+          <div class="auth-box">
+            <h2>Register</h2>
+            <form id="register-form">
+              <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" required />
+              </div>
+              <div class="form-group">
+                <label for="register-name">Name</label>
+                <input type="text" id="register-name" required />
+              </div>
+              <div class="form-group">
+                <label for="register-password">Password</label>
+                <input type="password" id="register-password" required />
+              </div>
+              <div class="form-group">
+                <label for="register-confirm-password">Confirm Password</label>
+                <input
+                  type="password"
+                  id="register-confirm-password"
+                  required
+                />
+              </div>
+              <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+            <p>
+              Already have an account? <a href="#" id="show-login">Login</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Popup -->
+      <div id="error-popup" class="popup hidden">
+        <div class="popup-content">
+          <div class="popup-header">
+            <h3>Error</h3>
+            <span class="close-btn">&times;</span>
+          </div>
+          <div class="popup-body">
+            <p id="error-message"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Screen (Initially Hidden) -->
+      <div id="home-screen" class="main-screen hidden">
+        <header>
+          <h1>LurkForWork</h1>
+          <div class="header-actions">
+            <button id="my-profile-btn" class="btn btn-secondary">
+              My Profile
+            </button>
+            <button id="logout-btn" class="btn btn-logout">Logout</button>
+          </div>
+        </header>
+        <main>
+          <div id="feed-container">
+            <h2>Your Feed</h2>
+            <button id="add-job-btn" class="btn btn-primary add-job-btn">
+              Post a New Job
+            </button>
+            <div id="job-feed" class="job-feed">
+              <div class="empty-feed-message">
+                <p>There are no jobs in your feed. Try watching some users!</p>
+              </div>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div id="pagination-controls" class="pagination-controls hidden">
+              <button id="prev-page" class="btn btn-secondary">Previous</button>
+              <button id="next-page" class="btn btn-secondary">Next</button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div id="comment-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Comment</h3>
+          <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="comment-form">
+            <div class="form-group">
+              <label for="comment-text">Your comment</label>
+              <textarea id="comment-text" rows="4" required></textarea>
+            </div>
+            <input type="hidden" id="comment-job-id" value="" />
+            <button type="submit" class="btn btn-primary">
+              Submit Comment
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile-screen" class="main-screen hidden">
+      <header>
+        <h1>LurkForWork</h1>
+        <div class="header-actions">
+          <button id="back-to-feed" class="btn btn-secondary">
+            Back to Feed
+          </button>
+          <button id="profile-logout-btn" class="btn btn-logout">Logout</button>
+        </div>
+      </header>
+      <main>
+        <div class="profile-container">
+          <div class="profile-header">
+            <div class="profile-image-container">
+              <img
+                id="profile-image"
+                src=""
+                alt="Profile"
+                class="profile-image"
+              />
+            </div>
+            <div class="profile-info">
+              <h2 id="profile-name">User Name</h2>
+              <p id="profile-email">user@example.com</p>
+              <div id="profile-actions" class="profile-actions">
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="watched-by-count">
+              <span id="watched-count">0</span> watchers
+            </div>
+            <div class="watched-by-list">
+              <h3>Watched by</h3>
+              <ul id="watched-by-list">
+              </ul>
+            </div>
+          </div>
+
+          <div class="profile-jobs">
+            <h3>Jobs</h3>
+            <div id="profile-job-feed" class="job-feed">
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Profile</h3>
+          <span class="close-edit-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="edit-profile-form">
+            <div class="form-group">
+              <label for="edit-name">Name</label>
+              <input type="text" id="edit-name" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-email">Email</label>
+              <input type="email" id="edit-email" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-password"
+                >New Password (leave blank to keep current)</label
+              >
+              <input type="password" id="edit-password" />
+            </div>
+            <div class="form-group">
+              <label for="edit-image">Profile Image</label>
+              <input
+                type="file"
+                id="edit-image"
+                accept="image/jpeg, image/png, image/jpg"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watch User Modal -->
+    <div id="watch-user-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Watch User</h3>
+          <span class="close-watch-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="watch-user-form">
+            <div class="form-group">
+              <label for="watch-email">User Email</label>
+              <input type="email" id="watch-email" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Watch</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Job Modal -->
+    <div id="add-job-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Post a New Job</h3>
+          <span class="close-add-job-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="add-job-form">
+            <div class="form-group">
+              <label for="job-title">Title</label>
+              <input type="text" id="job-title" required />
+            </div>
+            <div class="form-group">
+              <label for="job-start-date">Start Date</label>
+              <input type="date" id="job-start-date" required />
+            </div>
+            <div class="form-group">
+              <label for="job-description">Description</label>
+              <textarea id="job-description" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="job-image">Image</label>
+              <input
+                type="file"
+                id="job-image"
+                accept="image/jpeg, image/png, image/jpg"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Post Job</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update Job Modal -->
+    <div id="update-job-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Update Job</h3>
+          <span class="close-update-job-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="update-job-form">
+            <input type="hidden" id="update-job-id" />
+            <div class="form-group">
+              <label for="update-job-title">Title</label>
+              <input type="text" id="update-job-title" required />
+            </div>
+            <div class="form-group">
+              <label for="update-job-start-date">Start Date</label>
+              <input type="date" id="update-job-start-date" required />
+            </div>
+            <div class="form-group">
+              <label for="update-job-description">Description</label>
+              <textarea
+                id="update-job-description"
+                rows="4"
+                required
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="update-job-image">New Image (optional)</label>
+              <input
+                type="file"
+                id="update-job-image"
+                accept="image/jpeg, image/png, image/jpg"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="src/config.js"></script>
+    <script src="src/helpers.js"></script>
+    <script src="src/main.js"></script>
+  </body>
 </html>

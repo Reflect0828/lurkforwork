@@ -1,7 +1,897 @@
-/* base styles, feel free to edit */
-html, body {
+/* Global Styles */
+* {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f4f2f2;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #0077b5;
+    color: white;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    background-color: #005885;
+}
+
+.btn-logout {
+    background-color: #f44336;
+    color: white;
+}
+
+.btn-logout:hover {
+    background-color: #d32f2f;
+}
+
+/* Authentication Screens */
+.auth-screen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.auth-container h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #0077b5;
+}
+
+.auth-box {
+    background: white;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.auth-box h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.auth-box a {
+    color: #0077b5;
+    text-decoration: none;
+}
+
+.auth-box a:hover {
+    text-decoration: underline;
+}
+
+.auth-box p {
+    margin-top: 15px;
+}
+
+/* Error Popup */
+.popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
     height: 100%;
-    font-family: Arial;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.popup-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.close-btn {
+    font-size: 24px;
+    cursor: pointer;
+    color: #777;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+/* Home Screen */
+.main-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background-color: #0077b5;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+main {
+    padding: 20px;
+    flex-grow: 1;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: #777;
+}
+
+/* Feed Styles */
+#feed-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+#feed-container h2 {
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+/* Job Feed */
+.job-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Job Card */
+.job-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.job-header {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+}
+
+.job-creator {
+    font-weight: bold;
+    color: #0077b5;
+    cursor: pointer;
+}
+
+.job-creator:hover {
+    text-decoration: underline;
+}
+
+.job-time {
+    color: #777;
+    font-size: 0.9rem;
+}
+
+.job-content {
+    padding: 15px;
+}
+
+.job-image-container {
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.job-image {
+    max-width: 100%;
+    border-radius: 4px;
+}
+
+.no-image {
+    padding: 20px;
+    background-color: #f5f5f5;
+    color: #999;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.job-title {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.job-details {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.job-description {
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.job-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+    background-color: #f9f9f9;
+    border-top: 1px solid #eee;
+}
+
+.job-stats {
+    display: flex;
+    gap: 15px;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.job-likes,
+.job-comments {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.job-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-like,
+.btn-comment {
+    background: none;
+    border: none;
+    color: #0077b5;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-like:hover,
+.btn-comment:hover {
+    color: #005582;
+}
+
+/* Empty Feed Message */
+.empty-feed-message {
+    text-align: center;
+    padding: 30px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    color: #777;
+}
+
+/* Pagination Controls */
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+    padding: 10px;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 4px;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-secondary:disabled {
+    background-color: #b1b5b9;
+    cursor: not-allowed;
+}
+
+/* Likes and Comments Panels */
+.likes-panel,
+.comments-panel {
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-top: 1px solid #eee;
+}
+
+.likes-panel h4,
+.comments-panel h4 {
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.likes-list,
+.comments-list {
+    list-style: none;
+    padding: 0;
+}
+
+.likes-list li,
+.comments-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.likes-list li:last-child,
+.comments-list li:last-child {
+    border-bottom: none;
+}
+
+.likes-toggle,
+.comments-toggle {
+    background: none;
+    border: none;
+    color: #0077b5;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.likes-toggle:hover,
+.comments-toggle:hover {
+    text-decoration: underline;
+}
+
+.comment-user {
+    font-weight: bold;
+    color: #0077b5;
+    margin-right: 8px;
+}
+
+.comment-text {
+    display: block;
+    margin-top: 4px;
+}
+
+/* Like Button States */
+.btn-like.liked {
+    color: #e91e63;
+    font-weight: bold;
+}
+
+/* Modal Styles for Comments */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+}
+
+.modal-content {
+    background-color: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #333;
+}
+
+.close-modal {
+    font-size: 24px;
+    font-weight: bold;
+    color: #777;
+    cursor: pointer;
+}
+
+.close-modal:hover {
+    color: #333;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .job-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .job-time {
+        margin-top: 5px;
+    }
+
+    .job-footer {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .job-stats {
+        justify-content: space-between;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .likes-toggle,
+    .comments-toggle {
+        display: block;
+        margin: 5px 0 0;
+    }
+
+    .modal-content {
+        width: 95%;
+    }
+}
+
+/* Profile Container */
+.profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Profile Header */
+.profile-header {
+    display: flex;
+    margin-bottom: 30px;
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.profile-image-container {
+    width: 150px;
+    height: 150px;
+    margin-right: 20px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    flex-shrink: 0;
+}
+
+.profile-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-info {
+    flex-grow: 1;
+}
+
+.profile-info h2 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-size: 1.8rem;
+}
+
+.profile-info p {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.profile-actions {
+    margin-top: 15px;
+}
+
+.btn-watch,
+.btn-unwatch,
+.btn-edit-profile {
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.btn-watch {
+    background-color: #0077b5;
+    color: white;
+    border: none;
+}
+
+.btn-watch:hover {
+    background-color: #005885;
+}
+
+.btn-unwatch {
+    background-color: white;
+    color: #0077b5;
+    border: 1px solid #0077b5;
+}
+
+.btn-unwatch:hover {
+    background-color: #f5f5f5;
+}
+
+.btn-edit-profile {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn-edit-profile:hover {
+    background-color: #e0e0e0;
+}
+
+/* Profile Stats */
+.profile-stats {
+    margin-bottom: 30px;
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.watched-by-count {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.watched-by-count span {
+    font-weight: bold;
+    color: #0077b5;
+}
+
+.watched-by-list h3 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+#watched-by-list {
+    list-style: none;
+    padding: 0;
+}
+
+#watched-by-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+#watched-by-list li:last-child {
+    border-bottom: none;
+}
+
+.watcher-name {
+    color: #0077b5;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.watcher-name:hover {
+    text-decoration: underline;
+}
+
+/* Profile Jobs */
+.profile-jobs {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.profile-jobs h3 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+/* Header Actions */
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+#back-to-feed {
+    background-color: white;
+    color: #0077b5;
+    border: 1px solid #0077b5;
+}
+
+#back-to-feed:hover {
+    background-color: #f0f0f0;
+}
+
+/* Watch User Button */
+.btn-watch-user {
+    background-color: #0077b5;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px 0;
+    display: inline-block;
+}
+
+.btn-watch-user:hover {
+    background-color: #005885;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-image-container {
+        margin-right: 0;
+        margin-bottom: 15px;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-image-container {
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-info h2 {
+        font-size: 1.5rem;
+    }
+
+    .btn-watch,
+    .btn-unwatch,
+    .btn-edit-profile {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+    }
+}
+
+.like-user,
+.comment-user {
+    color: #0077b5;
+    cursor: pointer;
+}
+
+.like-user:hover,
+.comment-user:hover {
+    text-decoration: underline;
+}
+
+/* Add Job Button */
+.add-job-btn {
+    margin: 0 auto 20px auto;
+    display: block;
+    max-width: 200px;
+}
+
+/* Form textarea */
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+/* Date input styling */
+input[type="date"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+/* File input styling */
+input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+}
+
+/* Job Actions within the job card */
+.job-owner-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-update-job, .btn-delete-job {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.btn-update-job {
+    background-color: #0077b5;
+    color: white;
+    border: none;
+}
+
+.btn-update-job:hover {
+    background-color: #005885;
+}
+
+.btn-delete-job {
+    background-color: #f44336;
+    color: white;
+    border: none;
+}
+
+.btn-delete-job:hover {
+    background-color: #d32f2f;
+}
+
+/* Confirmation Dialog */
+.confirm-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1200;
+}
+
+.confirm-dialog-content {
+    background-color: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    text-align: center;
+}
+
+.confirm-dialog-text {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+}
+
+.confirm-dialog-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.btn-confirm, .btn-cancel {
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-confirm {
+    background-color: #f44336;
+    color: white;
+    border: none;
+}
+
+.btn-confirm:hover {
+    background-color: #d32f2f;
+}
+
+.btn-cancel {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn-cancel:hover {
+    background-color: #e0e0e0;
+}
+
+/* Media Queries */
+@media (max-width: 480px) {
+    .job-owner-actions {
+        flex-direction: column;
+    }
+    
+    .btn-update-job, .btn-delete-job {
+        width: 100%;
+    }
 }
