@@ -240,6 +240,41 @@
         </div>
       </div>
     </div>
+    
+    <!-- Add Job Modal -->
+    <div id="add-job-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Post a New Job</h3>
+          <span class="close-add-job-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="add-job-form">
+            <div class="form-group">
+              <label for="job-title">Title</label>
+              <input type="text" id="job-title" required />
+            </div>
+            <div class="form-group">
+              <label for="job-start-date">Start Date</label>
+              <input type="date" id="job-start-date" required />
+            </div>
+            <div class="form-group">
+              <label for="job-description">Description</label>
+              <textarea id="job-description" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="job-image">Image</label>
+              <input
+                type="file"
+                id="job-image"
+                accept="image/jpeg, image/png, image/jpg"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Post Job</button>
+          </form>
+        </div>
+      </div>
+    </div>
 
     <script src="src/config.js"></script>
     <script src="src/helpers.js"></script>
