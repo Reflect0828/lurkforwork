@@ -19,7 +19,17 @@ const logoutBtn = document.getElementById("logout-btn");
 
 const showRegisterLink = document.getElementById("show-register");
 const showLoginLink = document.getElementById("show-login");
+
+// DOM Elements for Feed
 const jobFeed = document.getElementById("job-feed");
+const paginationControls = document.getElementById("pagination-controls");
+const prevPageBtn = document.getElementById("prev-page");
+const nextPageBtn = document.getElementById("next-page");
+
+// Feed State
+let currentFeedData = [];
+let currentStartIndex = 0;
+const jobsPerPage = 5;
 
 // Helper Functions
 const showError = (message) => {
