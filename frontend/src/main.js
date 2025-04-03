@@ -591,6 +591,79 @@ const hasUserLikedJob = (job) => {
   return job.likes.some((like) => like.userId.toString() === userId);
 };
 
+// Handler for profile image upload
+const handleProfileImageUpload = (file) => {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      resolve(null);
+      return;
+    }
+
+    // Check file type
+    if (!["image/jpeg", "image/png", "image/jpg"].includes(file.type)) {
+      reject(new Error("Please select a valid image file (JPEG or PNG)"));
+      return;
+    }
+
+    // Convert to base64
+    fileToDataUrl(file)
+      .then((base64Image) => {
+        resolve(base64Image);
+      })
+      .catch((error) => {
+        reject(error);
+      });
+  });
+};
+
+// Add profile buttons to home screen
+const addProfileButtons = () => {
+  // Find a good place to add these buttons (e.g., in the header)
+  const header = document.querySelector("#home-screen header");
+
+  if (header) {
+    // Create a container for the buttons if it doesn't exist
+    let actionsContainer = header.querySelector(".header-actions");
+    if (!actionsContainer) {
+      actionsContainer = document.createElement("div");
+      actionsContainer.className = "header-actions";
+      header.insertBefore(actionsContainer, logoutBtn);
+    }
+
+    // Add "My Profile" button if it doesn't exist
+    if (!header.querySelector("#my-profile-btn")) {
+      const myProfileBtn = document.createElement("button");
+      myProfileBtn.id = "my-profile-btn";
+      myProfileBtn.className = "btn btn-secondary";
+      myProfileBtn.textContent = "My Profile";
+      myProfileBtn.addEventListener("click", () => {
+        const userId = localStorage.getItem("userId");
+        if (userId) {
+          showUserProfile(userId);
+        } else {
+          showError("User ID not found. Please login again.");
+        }
+      });
+      actionsContainer.appendChild(myProfileBtn);
+    }
+
+    // Add "Watch User" button if it doesn't exist
+    if (!document.querySelector("#watch-user-btn")) {
+      const watchUserBtn = document.createElement("button");
+      watchUserBtn.id = "watch-user-btn";
+      watchUserBtn.className = "btn-watch-user";
+      watchUserBtn.textContent = "Watch User";
+      watchUserBtn.addEventListener("click", showWatchUserModal);
+
+      // Add to feed container rather than header
+      const feedContainer = document.getElementById("feed-container");
+      if (feedContainer && !feedContainer.querySelector("#watch-user-btn")) {
+        feedContainer.insertBefore(watchUserBtn, feedContainer.firstChild);
+      }
+    }
+  }
+};
+
 // Rendering Functions
 const createJobCard = (job) => {
   const jobCard = document.createElement("div");
