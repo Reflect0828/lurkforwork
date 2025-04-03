@@ -695,28 +695,41 @@ const hasUserLikedJob = (job) => {
 
 // Toggle likes panel visibility
 const toggleLikesPanel = (jobCard) => {
-    const likesPanel = jobCard.querySelector(".likes-panel");
-    const likesToggle = jobCard.querySelector(".likes-toggle");
-  
-    if (likesPanel.classList.contains("hidden")) {
-      likesPanel.classList.remove("hidden");
-      likesToggle.textContent = "Hide likes";
-    } else {
-      likesPanel.classList.add("hidden");
-      likesToggle.textContent = "Show likes";
-    }
-  };
-  
-  // Toggle comments panel visibility
-  const toggleCommentsPanel = (jobCard) => {
-    const commentsPanel = jobCard.querySelector(".comments-panel");
-    const commentsToggle = jobCard.querySelector(".comments-toggle");
-  
-    if (commentsPanel.classList.contains("hidden")) {
-      commentsPanel.classList.remove("hidden");
-      commentsToggle.textContent = "Hide comments";
-    } else {
-      commentsPanel.classList.add("hidden");
-      commentsToggle.textContent = "Show comments";
-    }
-  };
+  const likesPanel = jobCard.querySelector(".likes-panel");
+  const likesToggle = jobCard.querySelector(".likes-toggle");
+
+  if (likesPanel.classList.contains("hidden")) {
+    likesPanel.classList.remove("hidden");
+    likesToggle.textContent = "Hide likes";
+  } else {
+    likesPanel.classList.add("hidden");
+    likesToggle.textContent = "Show likes";
+  }
+};
+
+// Toggle comments panel visibility
+const toggleCommentsPanel = (jobCard) => {
+  const commentsPanel = jobCard.querySelector(".comments-panel");
+  const commentsToggle = jobCard.querySelector(".comments-toggle");
+
+  if (commentsPanel.classList.contains("hidden")) {
+    commentsPanel.classList.remove("hidden");
+    commentsToggle.textContent = "Hide comments";
+  } else {
+    commentsPanel.classList.add("hidden");
+    commentsToggle.textContent = "Show comments";
+  }
+};
+
+// Show the comment modal for a specific job
+const showCommentModal = (jobId) => {
+  commentJobId.value = jobId;
+  commentText.value = "";
+  commentModal.classList.remove("hidden");
+};
+
+// Hide the comment modal
+const hideCommentModal = () => {
+  commentModal.classList.add("hidden");
+};
+
