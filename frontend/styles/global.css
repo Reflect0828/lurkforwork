@@ -545,3 +545,71 @@ textarea {
     color: #333;
 }
 
+.btn-watch {
+    background-color: #0a66c2;
+    color: white;
+}
+
+.btn-unwatch {
+    background-color: #f0f2f5;
+    color: #333;
+}
+
+.profile-stats {
+    padding: 20px 30px;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.watched-by-count {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+}
+
+.watched-by-list h3 {
+    font-size: 1rem;
+    margin-bottom: 10px;
+}
+
+.watched-by-list ul {
+    list-style: none;
+    padding: 0;
+}
+
+.watched-by-list li {
+    padding: 5px 0;
+}
+
+.watcher-name {
+    cursor: pointer;
+    color: #0a66c2;
+}
+
+.watcher-name:hover {
+    text-decoration: underline;
+}
+
+.profile-jobs {
+    padding: 20px 30px;
+}
+
+.profile-jobs h3 {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+}
+
+.btn-watch-user {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 16px;
+    background-color: #0a66c2;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.add-job-btn {
+    margin-bottom: 20px;
+    display: inline-block;
+}
