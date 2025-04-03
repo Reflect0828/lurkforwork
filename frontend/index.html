@@ -109,5 +109,27 @@
         </main>
       </div>
     </div>
+
+        <!-- Comment Modal -->
+        <div id="comment-modal" class="modal hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Add Comment</h3>
+              <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+              <form id="comment-form">
+                <div class="form-group">
+                  <label for="comment-text">Your comment</label>
+                  <textarea id="comment-text" rows="4" required></textarea>
+                </div>
+                <input type="hidden" id="comment-job-id" value="" />
+                <button type="submit" class="btn btn-primary">
+                  Submit Comment
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
   </body>
 </html>
