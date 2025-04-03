@@ -804,3 +804,97 @@ input[type="file"] {
     cursor: pointer;
 }
 
+.btn-update-job {
+    background-color: #0077b5;
+    color: white;
+    border: none;
+}
+
+.btn-update-job:hover {
+    background-color: #005885;
+}
+
+.btn-delete-job {
+    background-color: #f44336;
+    color: white;
+    border: none;
+}
+
+.btn-delete-job:hover {
+    background-color: #d32f2f;
+}
+
+/* Confirmation Dialog */
+.confirm-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1200;
+}
+
+.confirm-dialog-content {
+    background-color: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    text-align: center;
+}
+
+.confirm-dialog-text {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+}
+
+.confirm-dialog-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.btn-confirm,
+.btn-cancel {
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-confirm {
+    background-color: #f44336;
+    color: white;
+    border: none;
+}
+
+.btn-confirm:hover {
+    background-color: #d32f2f;
+}
+
+.btn-cancel {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn-cancel:hover {
+    background-color: #e0e0e0;
+}
+
+/* Media Queries */
+@media (max-width: 480px) {
+    .job-owner-actions {
+        flex-direction: column;
+    }
+
+    .btn-update-job,
+    .btn-delete-job {
+        width: 100%;
+    }
+}
