@@ -1,14 +1,5 @@
 import { BACKEND_PORT } from "./config.js";
-import {
-  fileToDataUrl,
-  formatDate,
-  showError,
-  hideError,
-  switchToRegister,
-  switchToLogin,
-  switchToHome,
-  logout,
-} from "./helpers.js";
+import { fileToDataUrl, formatDate } from "./helpers.js";
 
 // API URL from config.js
 const API_URL = `http://localhost:${BACKEND_PORT}`;
@@ -18,15 +9,25 @@ console.log("API URL set to:", API_URL);
 const loginScreen = document.getElementById("login-screen");
 const registerScreen = document.getElementById("register-screen");
 const homeScreen = document.getElementById("home-screen");
+const errorPopup = document.getElementById("error-popup");
+const errorMessage = document.getElementById("error-message");
+const closeBtn = document.querySelector(".close-btn");
+
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
+const logoutBtn = document.getElementById("logout-btn");
+
 const showRegisterLink = document.getElementById("show-register");
 const showLoginLink = document.getElementById("show-login");
 
 // Helper Functions
 const showError = (message) => {
-  console.error(message);
-  alert(message);
+  errorMessage.textContent = message;
+  errorPopup.classList.remove("hidden");
+};
+
+const hideError = () => {
+  errorPopup.classList.add("hidden");
 };
 
 const switchToRegister = () => {
@@ -39,24 +40,23 @@ const switchToLogin = () => {
   loginScreen.classList.remove("hidden");
 };
 
+// Define loadFeed function
+const loadFeed = () => {
+  // This function should load posts for the feed
+  console.log("Loading feed...");
+  // Implement feed loading logic here
+};
+
 const switchToHome = () => {
   loginScreen.classList.add("hidden");
   registerScreen.classList.add("hidden");
   homeScreen.classList.remove("hidden");
+  
+  // Load feed when switching to home
+  loadFeed();
 };
 
-// Helper function to check token status
-const checkAuthToken = () => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    console.error("No token found, user must login");
-    switchToLogin();
-    return false;
-  }
-  return true;
-};
-
-//login API function
+// API Functions
 const loginUser = (email, password) => {
   console.log("Attempting to login with:", { email, password: "****" });
 
@@ -98,7 +98,6 @@ const loginUser = (email, password) => {
     });
 };
 
-//register API function
 const registerUser = (email, name, password) => {
   console.log("Attempting to register with:", {
     email,
@@ -166,6 +165,11 @@ document.addEventListener("DOMContentLoaded", () => {
     switchToLogin();
   });
 
+  // Close error popup
+  closeBtn.addEventListener("click", () => {
+    hideError();
+  });
+
   // Login Form Submission
   loginForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -208,4 +212,19 @@ document.addEventListener("DOMContentLoaded", () => {
         showError(error.message);
       });
   });
+
+  // Logout Button
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+    switchToLogin();
+  });
+
+  // Check if user is already logged in
+  const token = localStorage.getItem("token");
+  if (token) {
+    switchToHome();
+  } else {
+    switchToLogin();
+  }
 });
