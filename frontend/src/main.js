@@ -379,3 +379,69 @@ const fetchFeed = (start = 0) => {
       throw error;
     });
 };
+
+// Rendering Functions
+const createJobCard = (job) => {
+  const jobCard = document.createElement("div");
+  jobCard.className = "job-card";
+  jobCard.dataset.id = job.id;
+
+  console.log("Creating job card for:", job);
+
+  // Format the date for display
+  const postedDate = new Date(job.createdAt);
+  const now = new Date();
+  const diffMs = now - postedDate;
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+  let timeDisplay;
+  if (diffHours < 24) {
+    // Posted today, show hours and minutes
+    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    timeDisplay = `${diffHours} hour${
+      diffHours !== 1 ? "s" : ""
+    } and ${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
+  } else {
+    // Posted earlier, show date
+    const day = postedDate.getDate().toString().padStart(2, "0");
+    const month = (postedDate.getMonth() + 1).toString().padStart(2, "0");
+    const year = postedDate.getFullYear();
+    timeDisplay = `${day}/${month}/${year}`;
+  }
+
+  // Convert job start date to DD/MM/YYYY format
+  const startDate = new Date(job.start);
+  const formattedStartDate = `${startDate
+    .getDate()
+    .toString()
+    .padStart(2, "0")}/${(startDate.getMonth() + 1)
+    .toString()
+    .padStart(2, "0")}/${startDate.getFullYear()}`;
+
+  // Process image with debug logging
+  console.log("Job image data:", job.image);
+
+  let imageHtml = "";
+  if (job.image && typeof job.image === "string") {
+    if (job.image.startsWith("data:image")) {
+      // Correct format
+      imageHtml = `<img src="${job.image}" alt="Job Image" class="job-image" 
+                           onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
+    } else {
+      // Try to fix if it's just the base64 part without the data:image prefix
+      const fullImageSrc = `data:image/jpeg;base64,${job.image}`;
+      console.log("Trying with prefix:", fullImageSrc);
+      imageHtml = `<img src="${fullImageSrc}" alt="Job Image" class="job-image"
+                           onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
+    }
+  } else {
+    // No image data
+    imageHtml = `<div class="no-image">No image available</div>`;
+    console.log("No image data available for this job");
+  }
+
+  // Initial creator name (will be updated if needed)
+  const creatorName = "Loading...";
+
+  return jobCard;
+};
