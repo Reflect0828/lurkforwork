@@ -65,10 +65,21 @@ loginForm.addEventListener("submit", (e) => {
 
   loginUser(email, password)
     .then((data) => {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.userId);
-      loginForm.reset();
-      switchToHome();
+      // Make sure data contains token and userId before storing
+      if (data && data.token && data.userId) {
+        // Store token and user ID
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userId", data.userId);
+
+        // Clear form
+        loginForm.reset();
+
+        // Switch to home screen
+        switchToHome();
+        addProfileButtons();
+      } else {
+        throw new Error("Missing token or userId in server response");
+      }
     })
     .catch((error) => {
       showError(error.message);
@@ -133,6 +144,7 @@ const registerUser = (email, name, password) => {
 // Register Form Submission
 registerForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  console.log("Register form submitted");
 
   const email = document.getElementById("register-email").value;
   const name = document.getElementById("register-name").value;
@@ -141,19 +153,43 @@ registerForm.addEventListener("submit", (e) => {
     "register-confirm-password"
   ).value;
 
+  console.log("Form data collected:", {
+    email,
+    name,
+    password: "****",
+    confirmPassword: "****",
+  });
+
+  // Check if passwords match
   if (password !== confirmPassword) {
+    console.log("Passwords do not match");
     showError("Passwords do not match");
     return;
   }
 
+  console.log("Calling registerUser function");
   registerUser(email, name, password)
     .then((data) => {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.userId);
-      registerForm.reset();
-      switchToHome();
+      console.log("Registration successful:", data);
+
+      // Make sure data contains token and userId before storing
+      if (data && data.token && data.userId) {
+        // Store token and user ID
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userId", data.userId);
+
+        // Clear form
+        registerForm.reset();
+
+        // Switch to home screen
+        switchToHome();
+        addProfileButtons();
+      } else {
+        throw new Error("Missing token or userId in server response");
+      }
     })
     .catch((error) => {
+      console.error("Registration failed:", error);
       showError(error.message);
     });
 });
