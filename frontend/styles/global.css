@@ -180,3 +180,65 @@ button {
     flex-direction: column;
     min-height: 100vh;
 }
+
+.main-screen header {
+    background-color: white;
+    padding: 15px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.main-screen header h1 {
+    color: #0a66c2;
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.main-screen main {
+    flex: 1;
+    padding: 20px;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Feed Container */
+#feed-container {
+    margin-bottom: 30px;
+}
+
+#feed-container h2 {
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+}
+
+.job-feed {
+    margin-bottom: 20px;
+}
+
+.empty-feed-message {
+    background-color: white;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    color: #666;
+}
+
+.pagination-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
