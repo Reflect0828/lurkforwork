@@ -303,3 +303,70 @@ main {
     gap: 10px;
 }
 
+.btn-like,
+.btn-comment {
+    background: none;
+    border: none;
+    color: #0077b5;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-like:hover,
+.btn-comment:hover {
+    color: #005582;
+}
+
+/* Empty Feed Message */
+.empty-feed-message {
+    text-align: center;
+    padding: 30px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    color: #777;
+}
+
+/* Pagination Controls */
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+    padding: 10px;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 4px;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-secondary:disabled {
+    background-color: #b1b5b9;
+    cursor: not-allowed;
+}
+
+/* Likes and Comments Panels */
+.likes-panel,
+.comments-panel {
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-top: 1px solid #eee;
+}
+
+.likes-panel h4,
+.comments-panel h4 {
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 1.1rem;
+}
+
