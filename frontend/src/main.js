@@ -311,6 +311,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Close Error Popup
   closeBtn.addEventListener("click", hideError);
+
+  // Handle comment form submission
+  commentForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const jobId = commentJobId.value;
+    const comment = commentText.value.trim();
+
+    if (!comment) {
+      showError("Comment cannot be empty");
+      return;
+    }
+
+    commentOnJob(jobId, comment)
+      .then(() => {
+        console.log(`Comment added to job ${jobId} successfully`);
+        hideCommentModal();
+
+        // Refresh the feed to show the new comment
+        loadFeed();
+      })
+      .catch((error) => {
+        console.error("Error adding comment:", error);
+        showError(`Failed to add comment: ${error.message}`);
+      });
+  });
 });
 
 // API Function for Feed
@@ -695,6 +721,28 @@ const createJobCard = (job) => {
       toggleCommentsPanel(jobCard)
     );
   }
+
+  const likeUserElements = jobCard.querySelectorAll(".like-user");
+  likeUserElements.forEach((element) => {
+    const userId = element.closest("li").dataset.userId;
+    if (userId) {
+      element.style.cursor = "pointer";
+      element.addEventListener("click", () => {
+        showUserProfile(userId);
+      });
+    }
+  });
+
+  const commentUserElements = jobCard.querySelectorAll(".comment-user");
+  commentUserElements.forEach((element) => {
+    const userId = element.closest("li").dataset.userId;
+    if (userId) {
+      element.style.cursor = "pointer";
+      element.addEventListener("click", () => {
+        showUserProfile(userId);
+      });
+    }
+  });
 
   return jobCard;
 };
