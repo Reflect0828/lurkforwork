@@ -1778,5 +1778,92 @@ document.addEventListener("DOMContentLoaded", () => {
       showError("Start date cannot be earlier than today");
       return;
     }
-});
+
+    // Prepare job data
+    const jobData = {
+      title: title,
+      description: description,
+      start: startDate.toISOString(),
+    };
+
+    // Handle image upload if provided
+    const imagePromise = imageFile
+      ? fileToDataUrl(imageFile)
+      : Promise.resolve(null);
+
+    imagePromise
+      .then((base64Image) => {
+        if (base64Image) {
+          jobData.image = base64Image;
+        }
+
+        // Add job
+        return addJob(jobData);
+      })
+      .then((response) => {
+        console.log("Job added successfully:", response);
+        hideAddJobModal();
+
+        // Refresh feed to show the new job
+        loadFeed();
+      })
+      .catch((error) => {
+        console.error("Error adding job:", error);
+        showError(`Failed to add job: ${error.message}`);
+      });
+  });
+
+  // Handle update job form submission
+  updateJobForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const jobId = updateJobId.value;
+    const title = updateJobTitle.value.trim();
+    const description = updateJobDescription.value.trim();
+    const startDateValue = updateJobStartDate.value;
+    const imageFile = updateJobImage.files[0];
+
+    // Convert date string to ISO format
+    const startDate = new Date(startDateValue);
+
+    // Check if date is valid
+    if (isNaN(startDate.getTime())) {
+      showError("Please enter a valid start date");
+      return;
+    }
+
+    // Prepare job data
+    const jobData = {
+      id: jobId,
+      title: title,
+      description: description,
+      start: startDate.toISOString(),
+    };
+
+    // Handle image upload if provided
+    const imagePromise = imageFile
+      ? fileToDataUrl(imageFile)
+      : Promise.resolve(null);
+
+    imagePromise
+      .then((base64Image) => {
+        if (base64Image) {
+          jobData.image = base64Image;
+        }
+
+        // Update job
+        return updateJob(jobData);
+      })
+      .then(() => {
+        console.log("Job updated successfully");
+        hideUpdateJobModal();
+
+        // Refresh feed to show the updated job
+        loadFeed();
+      })
+      .catch((error) => {
+        console.error("Error updating job:", error);
+        showError(`Failed to update job: ${error.message}`);
+      });
+  });
 });
