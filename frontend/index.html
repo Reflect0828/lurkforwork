@@ -90,6 +90,9 @@
         <main>
           <div id="feed-container">
             <h2>Your Feed</h2>
+            <button id="add-job-btn" class="btn btn-primary add-job-btn">
+              Post a New Job
+            </button>
             <div id="job-feed" class="job-feed">
               <!-- Jobs will be dynamically inserted here -->
               <div class="empty-feed-message">
@@ -124,6 +127,96 @@
             <button type="submit" class="btn btn-primary">
               Submit Comment
             </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile-screen" class="main-screen hidden">
+      <header>
+        <h1>LurkForWork</h1>
+        <div class="header-actions">
+          <button id="back-to-feed" class="btn btn-secondary">
+            Back to Feed
+          </button>
+          <button id="profile-logout-btn" class="btn btn-logout">Logout</button>
+        </div>
+      </header>
+      <main>
+        <div class="profile-container">
+          <div class="profile-header">
+            <div class="profile-image-container">
+              <img
+                id="profile-image"
+                src=""
+                alt="Profile"
+                class="profile-image"
+              />
+            </div>
+            <div class="profile-info">
+              <h2 id="profile-name">User Name</h2>
+              <p id="profile-email">user@example.com</p>
+              <div id="profile-actions" class="profile-actions">
+                <!-- Watch/Unwatch button will be added here dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="watched-by-count">
+              <span id="watched-count">0</span> watchers
+            </div>
+            <div class="watched-by-list">
+              <h3>Watched by</h3>
+              <ul id="watched-by-list">
+                <!-- List of users who watch this profile will be added here -->
+              </ul>
+            </div>
+          </div>
+
+          <div class="profile-jobs">
+            <h3>Jobs</h3>
+            <div id="profile-job-feed" class="job-feed">
+              <!-- Jobs will be dynamically inserted here -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Profile</h3>
+          <span class="close-edit-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="edit-profile-form">
+            <div class="form-group">
+              <label for="edit-name">Name</label>
+              <input type="text" id="edit-name" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-email">Email</label>
+              <input type="email" id="edit-email" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-password"
+                >New Password (leave blank to keep current)</label
+              >
+              <input type="password" id="edit-password" />
+            </div>
+            <div class="form-group">
+              <label for="edit-image">Profile Image</label>
+              <input
+                type="file"
+                id="edit-image"
+                accept="image/jpeg, image/png, image/jpg"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
           </form>
         </div>
       </div>
