@@ -1744,4 +1744,39 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   });
 
+  // Show/hide Add Job Modal
+  addJobBtn.addEventListener("click", showAddJobModal);
+  closeAddJobModal.addEventListener("click", hideAddJobModal);
+
+  // Close Update Job Modal
+  closeUpdateJobModal.addEventListener("click", hideUpdateJobModal);
+
+  // Handle add job form submission
+  addJobForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const title = jobTitle.value.trim();
+    const description = jobDescription.value.trim();
+    const startDateValue = jobStartDate.value;
+    const imageFile = jobImage.files[0];
+
+    // Convert date string to ISO format
+    const startDate = new Date(startDateValue);
+
+    // Check if date is valid
+    if (isNaN(startDate.getTime())) {
+      showError("Please enter a valid start date");
+      return;
+    }
+
+    // Check if date is not before today
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    startDate.setHours(0, 0, 0, 0);
+
+    if (startDate < today) {
+      showError("Start date cannot be earlier than today");
+      return;
+    }
+});
 });
