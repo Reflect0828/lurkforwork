@@ -1205,6 +1205,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (token) {
     console.log("Token found in localStorage, switching to home");
     switchToHome();
+    addProfileButtons();
   } else {
     console.log("No token found, staying on login screen");
   }
@@ -1229,6 +1230,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           // Switch to home screen
           switchToHome();
+          addProfileButtons();
         } else {
           throw new Error("Missing token or userId in server response");
         }
@@ -1280,6 +1282,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           // Switch to home screen
           switchToHome();
+          addProfileButtons();
         } else {
           throw new Error("Missing token or userId in server response");
         }
@@ -1303,6 +1306,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Logout Button
   logoutBtn.addEventListener("click", logout);
+  profileLogoutBtn.addEventListener("click", logout);
 
   // Close Error Popup
   closeBtn.addEventListener("click", hideError);
@@ -1327,6 +1331,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("click", (e) => {
     if (e.target === commentModal) {
       hideCommentModal();
+    }
+    if (e.target === editProfileModal) {
+      hideEditProfileModal();
+    }
+    if (e.target === watchUserModal) {
+      hideWatchUserModal();
     }
   });
 
