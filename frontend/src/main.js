@@ -1291,6 +1291,9 @@ const createJobCard = (job) => {
     }
   });
 
+  // Add owner actions (update/delete buttons) for job owner
+  addJobOwnerActions(jobCard, job);
+
   return jobCard;
 };
 
@@ -1627,6 +1630,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (e.target === watchUserModal) {
       hideWatchUserModal();
+    }
+    if (e.target === addJobModal) {
+      hideAddJobModal();
+    }
+    if (e.target === updateJobModal) {
+      hideUpdateJobModal();
     }
   });
 
