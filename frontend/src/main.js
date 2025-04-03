@@ -138,6 +138,14 @@ const logout = () => {
   loginScreen.classList.remove("hidden");
 };
 
+// Set default date for job start date (today)
+const setDefaultDate = () => {
+  const today = new Date();
+  const formattedDate = today.toISOString().substr(0, 10); // format as YYYY-MM-DD
+  jobStartDate.value = formattedDate;
+  jobStartDate.min = formattedDate; // Can't select dates before today
+};
+
 // API Functions
 const loginUser = (email, password) => {
   console.log("Attempting to login with:", { email, password: "****" });
