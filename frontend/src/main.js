@@ -1048,6 +1048,101 @@ const loadFeed = () => {
     });
 };
 
+// Show user profile screen
+const showUserProfile = (userId) => {
+  fetchUserProfile(userId)
+    .then((userData) => {
+      console.log("User profile data:", userData);
+      // Update profile information
+      profileName.textContent = userData.name || "No Name";
+      profileEmail.textContent = userData.email || "No Email";
+      // Set profile image if available
+      if (userData.image) {
+        profileImage.src = userData.image;
+      } else {
+        // Set default profile image
+        profileImage.src = "https://via.placeholder.com/150?text=No+Image";
+      }
+      // Clear and update watchers list
+      watchedCount.textContent = userData.usersWhoWatchMeUserIds
+        ? Object.keys(userData.usersWhoWatchMeUserIds).length
+        : 0;
+      watchedByList.innerHTML = "";
+      if (
+        userData.usersWhoWatchMeUserIds &&
+        Object.keys(userData.usersWhoWatchMeUserIds).length > 0
+      ) {
+        // Fetch and display watchers
+        Object.keys(userData.usersWhoWatchMeUserIds).forEach((watcherId) => {
+          fetchUserInfo(watcherId)
+            .then((watcherData) => {
+              const listItem = document.createElement("li");
+              listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">${watcherData.name}</span>`;
+
+              // Add click event to watcher name
+              listItem
+                .querySelector(".watcher-name")
+                .addEventListener("click", () => {
+                  showUserProfile(watcherId);
+                });
+
+              watchedByList.appendChild(listItem);
+            })
+            .catch((error) => {
+              console.error(
+                `Error fetching watcher info for ID ${watcherId}:`,
+                error
+              );
+              // Still add a list item with the user ID if we couldn't fetch the name
+              const listItem = document.createElement("li");
+              listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">User ${watcherId}</span>`;
+              // Add click event to watcher name
+              listItem
+                .querySelector(".watcher-name")
+                .addEventListener("click", () => {
+                  showUserProfile(watcherId);
+                });
+              watchedByList.appendChild(listItem);
+            });
+        });
+      } else {
+        // No watchers
+        const listItem = document.createElement("li");
+        listItem.textContent = "No watchers yet";
+        watchedByList.appendChild(listItem);
+      }
+      // Clear profile actions
+      profileActions.innerHTML = "";
+      // Display user's jobs
+      profileJobFeed.innerHTML = "";
+      if (userData.jobs && userData.jobs.length > 0) {
+        // Sort jobs by createdAt date, newest first
+        const sortedJobs = [...userData.jobs].sort((a, b) => {
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        // Render each job
+        sortedJobs.forEach((job) => {
+          const jobCard = createJobCard(job);
+          profileJobFeed.appendChild(jobCard);
+        });
+      } else {
+        // No jobs
+        const emptyMessage = document.createElement("div");
+        emptyMessage.className = "empty-feed-message";
+        emptyMessage.innerHTML =
+          "<p>This user has not posted any jobs yet.</p>";
+        profileJobFeed.appendChild(emptyMessage);
+      }
+
+      // Show profile screen
+      switchToProfile();
+    })
+    .catch((error) => {
+      showError(`Failed to load user profile: ${error.message}`);
+    });
+};
+
 // Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
   console.log("DOM loaded, checking for saved token");
