@@ -918,6 +918,42 @@ const addProfileButtons = () => {
   }
 };
 
+// Modify the createJobCard function to add update/delete buttons for job owner
+const addJobOwnerActions = (jobCard, job) => {
+  const currentUserId = localStorage.getItem("userId");
+
+  // Only add owner actions if the current user is the job creator
+  if (currentUserId && job.creatorId.toString() === currentUserId) {
+    // Create owner actions container
+    const ownerActions = document.createElement("div");
+    ownerActions.className = "job-owner-actions";
+
+    // Update button
+    const updateButton = document.createElement("button");
+    updateButton.className = "btn-update-job";
+    updateButton.textContent = "Update Job";
+    updateButton.addEventListener("click", () => {
+      showUpdateJobModal(job);
+    });
+
+    // Delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "btn-delete-job";
+    deleteButton.textContent = "Delete Job";
+    deleteButton.addEventListener("click", () => {
+      showDeleteConfirmation(job.id);
+    });
+
+    // Add buttons to container
+    ownerActions.appendChild(updateButton);
+    ownerActions.appendChild(deleteButton);
+
+    // Add container to job card (after the footer)
+    const jobFooter = jobCard.querySelector(".job-footer");
+    jobFooter.parentNode.insertBefore(ownerActions, jobFooter.nextSibling);
+  }
+};
+
 // Rendering Functions
 const createJobCard = (job) => {
   const jobCard = document.createElement("div");
