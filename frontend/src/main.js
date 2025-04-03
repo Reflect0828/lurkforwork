@@ -326,6 +326,50 @@ const updateUserProfile = (userData) => {
     });
 };
 
+// Watch/Unwatch a user
+const watchUser = (email, turnon = true) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    console.error("No token found, user must login");
+    switchToLogin();
+    return Promise.reject("Not authenticated");
+  }
+
+  return fetch(`${API_URL}/user/watch`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      email: email,
+      turnon: turnon,
+    }),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        if (response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else if (response.status === 400) {
+          return response.json().then((data) => {
+            throw new Error(data.error || "Bad request");
+          });
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+      }
+
+      return response.json();
+    })
+    .catch((error) => {
+      console.error("Error watching/unwatching user:", error);
+      throw error;
+    });
+};
 
 // API Function for Feed
 const fetchFeed = (start = 0) => {
