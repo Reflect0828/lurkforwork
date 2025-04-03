@@ -710,13 +710,13 @@ const createJobCard = (job) => {
     if (job.image.startsWith("data:image")) {
       // Correct format
       imageHtml = `<img src="${job.image}" alt="Job Image" class="job-image" 
-                         onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
+                           onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
     } else {
       // Try to fix if it's just the base64 part without the data:image prefix
       const fullImageSrc = `data:image/jpeg;base64,${job.image}`;
       console.log("Trying with prefix:", fullImageSrc);
       imageHtml = `<img src="${fullImageSrc}" alt="Job Image" class="job-image"
-                         onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
+                           onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
     }
   } else {
     // No image data
@@ -734,88 +734,88 @@ const createJobCard = (job) => {
 
   // Build job card HTML
   jobCard.innerHTML = `
-          <div class="job-header">
-              <span class="job-creator" data-creator-id="${
-                job.creatorId
-              }">${creatorName}</span>
-              <span class="job-time">${timeDisplay}</span>
-          </div>
-          <div class="job-content">
-              <div class="job-image-container">
-                  ${imageHtml}
-              </div>
-              <h3 class="job-title">${job.title}</h3>
-              <div class="job-details">
-                  <span>Starting: ${formattedStartDate}</span>
-              </div>
-              <p class="job-description">${job.description}</p>
-          </div>
-          <div class="job-footer">
-              <div class="job-stats">
-                  <div class="job-likes">
-                      <span class="likes-count">${job.likes.length} like${
+            <div class="job-header">
+                <span class="job-creator" data-creator-id="${
+                  job.creatorId
+                }">${creatorName}</span>
+                <span class="job-time">${timeDisplay}</span>
+            </div>
+            <div class="job-content">
+                <div class="job-image-container">
+                    ${imageHtml}
+                </div>
+                <h3 class="job-title">${job.title}</h3>
+                <div class="job-details">
+                    <span>Starting: ${formattedStartDate}</span>
+                </div>
+                <p class="job-description">${job.description}</p>
+            </div>
+            <div class="job-footer">
+                <div class="job-stats">
+                    <div class="job-likes">
+                        <span class="likes-count">${job.likes.length} like${
     job.likes.length !== 1 ? "s" : ""
   }</span>
-                      ${
-                        job.likes.length > 0
-                          ? `<button class="likes-toggle">Show likes</button>`
-                          : ""
-                      }
-                  </div>
-                  <div class="job-comments">
-                      <span class="comments-count">${
-                        job.comments.length
-                      } comment${job.comments.length !== 1 ? "s" : ""}</span>
-                      ${
-                        job.comments.length > 0
-                          ? `<button class="comments-toggle">Show comments</button>`
-                          : ""
-                      }
-                  </div>
-              </div>
-              <div class="job-actions">
-                  <button class="${likeButtonClass}" data-job-id="${
+                        ${
+                          job.likes.length > 0
+                            ? `<button class="likes-toggle">Show likes</button>`
+                            : ""
+                        }
+                    </div>
+                    <div class="job-comments">
+                        <span class="comments-count">${
+                          job.comments.length
+                        } comment${job.comments.length !== 1 ? "s" : ""}</span>
+                        ${
+                          job.comments.length > 0
+                            ? `<button class="comments-toggle">Show comments</button>`
+                            : ""
+                        }
+                    </div>
+                </div>
+                <div class="job-actions">
+                    <button class="${likeButtonClass}" data-job-id="${
     job.id
   }">${likeButtonText}</button>
-                  <button class="btn-comment" data-job-id="${
-                    job.id
-                  }">Comment</button>
-              </div>
-          </div>
-          <div class="likes-panel hidden">
-              <h4>Likes</h4>
-              <ul class="likes-list">
-                  ${job.likes
-                    .map(
-                      (like) => `
-                      <li data-user-id="${like.userId}">
-                          <span class="like-user">${
-                            like.userName || "Loading..."
-                          }</span>
-                      </li>
-                  `
-                    )
-                    .join("")}
-              </ul>
-          </div>
-          <div class="comments-panel hidden">
-              <h4>Comments</h4>
-              <ul class="comments-list">
-                  ${job.comments
-                    .map(
-                      (comment) => `
-                      <li data-user-id="${comment.userId}">
-                          <span class="comment-user">${
-                            comment.userName || "Loading..."
-                          }</span>
-                          <span class="comment-text">${comment.comment}</span>
-                      </li>
-                  `
-                    )
-                    .join("")}
-              </ul>
-          </div>
-      `;
+                    <button class="btn-comment" data-job-id="${
+                      job.id
+                    }">Comment</button>
+                </div>
+            </div>
+            <div class="likes-panel hidden">
+                <h4>Likes</h4>
+                <ul class="likes-list">
+                    ${job.likes
+                      .map(
+                        (like) => `
+                        <li data-user-id="${like.userId}">
+                            <span class="like-user">${
+                              like.userName || "Loading..."
+                            }</span>
+                        </li>
+                    `
+                      )
+                      .join("")}
+                </ul>
+            </div>
+            <div class="comments-panel hidden">
+                <h4>Comments</h4>
+                <ul class="comments-list">
+                    ${job.comments
+                      .map(
+                        (comment) => `
+                        <li data-user-id="${comment.userId}">
+                            <span class="comment-user">${
+                              comment.userName || "Loading..."
+                            }</span>
+                            <span class="comment-text">${comment.comment}</span>
+                        </li>
+                    `
+                      )
+                      .join("")}
+                </ul>
+            </div>
+        `;
 
   // Fetch and update creator name
   if (job.creatorId) {
