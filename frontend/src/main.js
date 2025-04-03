@@ -825,6 +825,11 @@ const createJobCard = (job) => {
         const creatorElement = jobCard.querySelector(".job-creator");
         if (creatorElement) {
           creatorElement.textContent = userData.name || `User ${job.creatorId}`;
+
+          // Add click event to creator name
+          creatorElement.addEventListener("click", () => {
+            showUserProfile(job.creatorId);
+          });
         }
       })
       .catch((error) => {
