@@ -402,43 +402,43 @@ const likeJob = (jobId, turnon = true) => {
 
 // Comment on a job
 const commentOnJob = (jobId, comment) => {
-    const token = localStorage.getItem("token");
-  
-    if (!token) {
-      showError("You must be logged in to comment on jobs");
-      return Promise.reject("Not authenticated");
-    }
-  
-    return fetch(`${API_URL}/job/comment`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        id: jobId,
-        comment: comment,
-      }),
-    })
-      .then((response) => {
-        if (!response.ok) {
-          if (response.status === 403) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("userId");
-            switchToLogin();
-            throw new Error("Session expired. Please login again.");
-          } else {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    showError("You must be logged in to comment on jobs");
+    return Promise.reject("Not authenticated");
+  }
+
+  return fetch(`${API_URL}/job/comment`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      id: jobId,
+      comment: comment,
+    }),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        if (response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
         }
-  
-        return response.json();
-      })
-      .catch((error) => {
-        console.error("Error commenting on job:", error);
-        throw error;
-      });
-  };
+      }
+
+      return response.json();
+    })
+    .catch((error) => {
+      console.error("Error commenting on job:", error);
+      throw error;
+    });
+};
 
 // Rendering Functions
 const createJobCard = (job) => {
@@ -503,48 +503,94 @@ const createJobCard = (job) => {
   // Initial creator name (will be updated if needed)
   const creatorName = "Loading...";
 
-  // Build job card HTML - this includes information about:
-  // - Who created the job
-  // - When it was posted (time/date)
-  // - The job image
-  // - The job title
-  // - The job start date
-  // - The job description
-  // - The number of likes and comments
+  const isLiked = hasUserLikedJob(job);
+  const likeButtonClass = isLiked ? "btn-like liked" : "btn-like";
+  const likeButtonText = isLiked ? "Unlike" : "Like";
+
+  // Build job card HTML
   jobCard.innerHTML = `
-            <div class="job-header">
-                <span class="job-creator" data-creator-id="${
-                  job.creatorId
-                }">${creatorName}</span>
-                <span class="job-time">${timeDisplay}</span>
-            </div>
-            <div class="job-content">
-                <div class="job-image-container">
-                    ${imageHtml}
-                </div>
-                <h3 class="job-title">${job.title}</h3>
-                <div class="job-details">
-                    <span>Starting: ${formattedStartDate}</span>
-                </div>
-                <p class="job-description">${job.description}</p>
-            </div>
-            <div class="job-footer">
-                <div class="job-stats">
-                    <div class="job-likes">
-                        <span class="likes-count">${job.likes.length} like${
+          <div class="job-header">
+              <span class="job-creator" data-creator-id="${
+                job.creatorId
+              }">${creatorName}</span>
+              <span class="job-time">${timeDisplay}</span>
+          </div>
+          <div class="job-content">
+              <div class="job-image-container">
+                  ${imageHtml}
+              </div>
+              <h3 class="job-title">${job.title}</h3>
+              <div class="job-details">
+                  <span>Starting: ${formattedStartDate}</span>
+              </div>
+              <p class="job-description">${job.description}</p>
+          </div>
+          <div class="job-footer">
+              <div class="job-stats">
+                  <div class="job-likes">
+                      <span class="likes-count">${job.likes.length} like${
     job.likes.length !== 1 ? "s" : ""
   }</span>
-                    </div>
-                    <div class="job-comments">
-                        <span class="comments-count">${
-                          job.comments.length
-                        } comment${job.comments.length !== 1 ? "s" : ""}</span>
-                    </div>
-                </div>
-                <div class="job-actions">
-                    <!-- Action buttons will be added here in Milestone 3 -->
-                </div>
-            </div>`;
+                      ${
+                        job.likes.length > 0
+                          ? `<button class="likes-toggle">Show likes</button>`
+                          : ""
+                      }
+                  </div>
+                  <div class="job-comments">
+                      <span class="comments-count">${
+                        job.comments.length
+                      } comment${job.comments.length !== 1 ? "s" : ""}</span>
+                      ${
+                        job.comments.length > 0
+                          ? `<button class="comments-toggle">Show comments</button>`
+                          : ""
+                      }
+                  </div>
+              </div>
+              <div class="job-actions">
+                  <button class="${likeButtonClass}" data-job-id="${
+    job.id
+  }">${likeButtonText}</button>
+                  <button class="btn-comment" data-job-id="${
+                    job.id
+                  }">Comment</button>
+              </div>
+          </div>
+          <div class="likes-panel hidden">
+              <h4>Likes</h4>
+              <ul class="likes-list">
+                  ${job.likes
+                    .map(
+                      (like) => `
+                      <li data-user-id="${like.userId}">
+                          <span class="like-user">${
+                            like.userName || "Loading..."
+                          }</span>
+                      </li>
+                  `
+                    )
+                    .join("")}
+              </ul>
+          </div>
+          <div class="comments-panel hidden">
+              <h4>Comments</h4>
+              <ul class="comments-list">
+                  ${job.comments
+                    .map(
+                      (comment) => `
+                      <li data-user-id="${comment.userId}">
+                          <span class="comment-user">${
+                            comment.userName || "Loading..."
+                          }</span>
+                          <span class="comment-text">${comment.comment}</span>
+                      </li>
+                  `
+                    )
+                    .join("")}
+              </ul>
+          </div>
+      `;
 
   // Fetch and update creator name
   if (job.creatorId) {
@@ -634,4 +680,15 @@ const fetchUserInfo = (userId) => {
       console.error("Error fetching user info:", error);
       throw error;
     });
+};
+
+// Check if current user has liked a job
+const hasUserLikedJob = (job) => {
+  const userId = localStorage.getItem("userId");
+
+  if (!userId || !job.likes) {
+    return false;
+  }
+
+  return job.likes.some((like) => like.userId.toString() === userId);
 };
