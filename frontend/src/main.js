@@ -1,7 +1,7 @@
-import { BACKEND_PORT } from "./config.js";
-import { fileToDataUrl, formatDate } from "./helpers.js";
+// Main JavaScript file for LurkForWork
 
 // API URL from config.js
+// Make sure BACKEND_PORT is defined in config.js and loaded before this file
 const API_URL = `http://localhost:${BACKEND_PORT}`;
 console.log("API URL set to:", API_URL);
 
@@ -25,6 +25,13 @@ const jobFeed = document.getElementById("job-feed");
 const paginationControls = document.getElementById("pagination-controls");
 const prevPageBtn = document.getElementById("prev-page");
 const nextPageBtn = document.getElementById("next-page");
+
+// DOM Elements for Comment Modal
+const commentModal = document.getElementById("comment-modal");
+const commentForm = document.getElementById("comment-form");
+const commentText = document.getElementById("comment-text");
+const commentJobId = document.getElementById("comment-job-id");
+const closeModalBtn = document.querySelector(".close-modal");
 
 // Feed State
 let currentFeedData = [];
@@ -51,20 +58,21 @@ const switchToLogin = () => {
   loginScreen.classList.remove("hidden");
 };
 
-// switchToHome function
 const switchToHome = () => {
   loginScreen.classList.add("hidden");
   registerScreen.classList.add("hidden");
   homeScreen.classList.remove("hidden");
-  profileScreen.classList.add("hidden");
 
   // Load feed when switching to home
   loadFeed();
 };
 
 const logout = () => {
+  // Clear the token from localStorage
   localStorage.removeItem("token");
   localStorage.removeItem("userId");
+
+  // Return to login screen
   homeScreen.classList.add("hidden");
   loginScreen.classList.remove("hidden");
 };
@@ -165,15 +173,17 @@ const registerUser = (email, name, password) => {
     });
 };
 
-// Feed Functions
-const loadFeed = () => {
+// API Function to get user information
+const fetchUserInfo = (userId) => {
   const token = localStorage.getItem("token");
+
   if (!token) {
-    showError("You must be logged in to view the feed");
-    return;
+    console.error("No token found, user must login");
+    switchToLogin();
+    return Promise.reject("Not authenticated");
   }
 
-  fetch(`${API_URL}/job/feed`, {
+  return fetch(`${API_URL}/user?userId=${userId}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -182,162 +192,23 @@ const loadFeed = () => {
   })
     .then((response) => {
       if (!response.ok) {
-        throw new Error("Failed to load feed");
+        if (response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
       }
+
       return response.json();
     })
-    .then((jobs) => {
-      renderFeed(jobs);
-    })
     .catch((error) => {
-      showError(error.message);
+      console.error("Error fetching user info:", error);
+      throw error;
     });
 };
-
-// Event Listeners
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("DOM loaded, checking for saved token");
-
-  // Log API URL for debugging
-  console.log("API URL:", API_URL);
-
-  // Check if user is already logged in
-  const token = localStorage.getItem("token");
-  if (token) {
-    console.log("Token found in localStorage, switching to home");
-    switchToHome();
-    addProfileButtons();
-  } else {
-    console.log("No token found, staying on login screen");
-  }
-
-  // Login Form Submission
-  loginForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const email = document.getElementById("login-email").value;
-    const password = document.getElementById("login-password").value;
-
-    loginUser(email, password)
-      .then((data) => {
-        // Make sure data contains token and userId before storing
-        if (data && data.token && data.userId) {
-          // Store token and user ID
-          localStorage.setItem("token", data.token);
-          localStorage.setItem("userId", data.userId);
-
-          // Clear form
-          loginForm.reset();
-
-          // Switch to home screen
-          switchToHome();
-          addProfileButtons();
-        } else {
-          throw new Error("Missing token or userId in server response");
-        }
-      })
-      .catch((error) => {
-        showError(error.message);
-      });
-  });
-
-  // Register Form Submission
-  registerForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    console.log("Register form submitted");
-
-    const email = document.getElementById("register-email").value;
-    const name = document.getElementById("register-name").value;
-    const password = document.getElementById("register-password").value;
-    const confirmPassword = document.getElementById(
-      "register-confirm-password"
-    ).value;
-
-    console.log("Form data collected:", {
-      email,
-      name,
-      password: "****",
-      confirmPassword: "****",
-    });
-
-    // Check if passwords match
-    if (password !== confirmPassword) {
-      console.log("Passwords do not match");
-      showError("Passwords do not match");
-      return;
-    }
-
-    console.log("Calling registerUser function");
-    registerUser(email, name, password)
-      .then((data) => {
-        console.log("Registration successful:", data);
-
-        // Make sure data contains token and userId before storing
-        if (data && data.token && data.userId) {
-          // Store token and user ID
-          localStorage.setItem("token", data.token);
-          localStorage.setItem("userId", data.userId);
-
-          // Clear form
-          registerForm.reset();
-
-          // Switch to home screen
-          switchToHome();
-          addProfileButtons();
-        } else {
-          throw new Error("Missing token or userId in server response");
-        }
-      })
-      .catch((error) => {
-        console.error("Registration failed:", error);
-        showError(error.message);
-      });
-  });
-
-  // Navigation Between Forms
-  showRegisterLink.addEventListener("click", (e) => {
-    e.preventDefault();
-    switchToRegister();
-  });
-
-  showLoginLink.addEventListener("click", (e) => {
-    e.preventDefault();
-    switchToLogin();
-  });
-
-  // Logout Button
-  logoutBtn.addEventListener("click", logout);
-  profileLogoutBtn.addEventListener("click", logout);
-
-  // Close Error Popup
-  closeBtn.addEventListener("click", hideError);
-
-  // Handle comment form submission
-  commentForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const jobId = commentJobId.value;
-    const comment = commentText.value.trim();
-
-    if (!comment) {
-      showError("Comment cannot be empty");
-      return;
-    }
-
-    commentOnJob(jobId, comment)
-      .then(() => {
-        console.log(`Comment added to job ${jobId} successfully`);
-        hideCommentModal();
-
-        // Refresh the feed to show the new comment
-        loadFeed();
-      })
-      .catch((error) => {
-        console.error("Error adding comment:", error);
-        showError(`Failed to add comment: ${error.message}`);
-      });
-  });
-});
 
 // API Function for Feed
 const fetchFeed = (start = 0) => {
@@ -466,6 +337,59 @@ const commentOnJob = (jobId, comment) => {
     });
 };
 
+// Helper Functions for Advanced Feed
+
+// Show the comment modal for a specific job
+const showCommentModal = (jobId) => {
+  commentJobId.value = jobId;
+  commentText.value = "";
+  commentModal.classList.remove("hidden");
+};
+
+// Hide the comment modal
+const hideCommentModal = () => {
+  commentModal.classList.add("hidden");
+};
+
+// Toggle likes panel visibility
+const toggleLikesPanel = (jobCard) => {
+  const likesPanel = jobCard.querySelector(".likes-panel");
+  const likesToggle = jobCard.querySelector(".likes-toggle");
+
+  if (likesPanel.classList.contains("hidden")) {
+    likesPanel.classList.remove("hidden");
+    likesToggle.textContent = "Hide likes";
+  } else {
+    likesPanel.classList.add("hidden");
+    likesToggle.textContent = "Show likes";
+  }
+};
+
+// Toggle comments panel visibility
+const toggleCommentsPanel = (jobCard) => {
+  const commentsPanel = jobCard.querySelector(".comments-panel");
+  const commentsToggle = jobCard.querySelector(".comments-toggle");
+
+  if (commentsPanel.classList.contains("hidden")) {
+    commentsPanel.classList.remove("hidden");
+    commentsToggle.textContent = "Hide comments";
+  } else {
+    commentsPanel.classList.add("hidden");
+    commentsToggle.textContent = "Show comments";
+  }
+};
+
+// Check if current user has liked a job
+const hasUserLikedJob = (job) => {
+  const userId = localStorage.getItem("userId");
+
+  if (!userId || !job.likes) {
+    return false;
+  }
+
+  return job.likes.some((like) => like.userId.toString() === userId);
+};
+
 // Rendering Functions
 const createJobCard = (job) => {
   const jobCard = document.createElement("div");
@@ -512,13 +436,13 @@ const createJobCard = (job) => {
     if (job.image.startsWith("data:image")) {
       // Correct format
       imageHtml = `<img src="${job.image}" alt="Job Image" class="job-image" 
-                           onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
+                         onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
     } else {
       // Try to fix if it's just the base64 part without the data:image prefix
       const fullImageSrc = `data:image/jpeg;base64,${job.image}`;
       console.log("Trying with prefix:", fullImageSrc);
       imageHtml = `<img src="${fullImageSrc}" alt="Job Image" class="job-image"
-                           onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
+                         onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
     }
   } else {
     // No image data
@@ -529,6 +453,7 @@ const createJobCard = (job) => {
   // Initial creator name (will be updated if needed)
   const creatorName = "Loading...";
 
+  // Check if current user has liked this job
   const isLiked = hasUserLikedJob(job);
   const likeButtonClass = isLiked ? "btn-like liked" : "btn-like";
   const likeButtonText = isLiked ? "Unlike" : "Like";
@@ -636,6 +561,49 @@ const createJobCard = (job) => {
       });
   }
 
+  // Fetch and update names for likes and comments
+  job.likes.forEach((like) => {
+    if (like.userId && !like.userName) {
+      fetchUserInfo(like.userId)
+        .then((userData) => {
+          const likeElements = jobCard.querySelectorAll(
+            `.likes-list li[data-user-id="${like.userId}"] .like-user`
+          );
+          likeElements.forEach((element) => {
+            element.textContent = userData.name || `User ${like.userId}`;
+          });
+        })
+        .catch((error) => {
+          console.error(
+            `Error fetching user info for like with user ID ${like.userId}:`,
+            error
+          );
+        });
+    }
+  });
+
+  job.comments.forEach((comment) => {
+    if (comment.userId && !comment.userName) {
+      fetchUserInfo(comment.userId)
+        .then((userData) => {
+          const commentElements = jobCard.querySelectorAll(
+            `.comments-list li[data-user-id="${comment.userId}"] .comment-user`
+          );
+          commentElements.forEach((element) => {
+            element.textContent = userData.name || `User ${comment.userId}`;
+          });
+        })
+        .catch((error) => {
+          console.error(
+            `Error fetching user info for comment with user ID ${comment.userId}:`,
+            error
+          );
+        });
+    }
+  });
+
+  // Add event listeners
+
   // Like button
   const likeButton = jobCard.querySelector(".btn-like");
   if (likeButton) {
@@ -722,28 +690,6 @@ const createJobCard = (job) => {
     );
   }
 
-  const likeUserElements = jobCard.querySelectorAll(".like-user");
-  likeUserElements.forEach((element) => {
-    const userId = element.closest("li").dataset.userId;
-    if (userId) {
-      element.style.cursor = "pointer";
-      element.addEventListener("click", () => {
-        showUserProfile(userId);
-      });
-    }
-  });
-
-  const commentUserElements = jobCard.querySelectorAll(".comment-user");
-  commentUserElements.forEach((element) => {
-    const userId = element.closest("li").dataset.userId;
-    if (userId) {
-      element.style.cursor = "pointer";
-      element.addEventListener("click", () => {
-        showUserProfile(userId);
-      });
-    }
-  });
-
   return jobCard;
 };
 
@@ -768,6 +714,7 @@ const renderFeed = (jobs) => {
     jobFeed.appendChild(jobCard);
   });
 
+  // Show/hide pagination controls
   if (jobs.length >= jobsPerPage) {
     paginationControls.classList.remove("hidden");
     // Enable/disable buttons based on current position
@@ -779,90 +726,177 @@ const renderFeed = (jobs) => {
   }
 };
 
-// API Function to get user information
-const fetchUserInfo = (userId) => {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    console.error("No token found, user must login");
-    switchToLogin();
-    return Promise.reject("Not authenticated");
-  }
-
-  return fetch(`${API_URL}/user?userId=${userId}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  })
-    .then((response) => {
-      if (!response.ok) {
-        if (response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("userId");
-          switchToLogin();
-          throw new Error("Session expired. Please login again.");
-        } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-      }
-
-      return response.json();
+// Load Feed
+const loadFeed = () => {
+  fetchFeed(currentStartIndex)
+    .then((data) => {
+      renderFeed(data);
     })
     .catch((error) => {
-      console.error("Error fetching user info:", error);
-      throw error;
+      showError(error.message);
     });
 };
 
-// Check if current user has liked a job
-const hasUserLikedJob = (job) => {
-  const userId = localStorage.getItem("userId");
+// Event Listeners
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("DOM loaded, checking for saved token");
 
-  if (!userId || !job.likes) {
-    return false;
-  }
+  // Log API URL for debugging
+  console.log("API URL:", API_URL);
 
-  return job.likes.some((like) => like.userId.toString() === userId);
-};
-
-// Toggle likes panel visibility
-const toggleLikesPanel = (jobCard) => {
-  const likesPanel = jobCard.querySelector(".likes-panel");
-  const likesToggle = jobCard.querySelector(".likes-toggle");
-
-  if (likesPanel.classList.contains("hidden")) {
-    likesPanel.classList.remove("hidden");
-    likesToggle.textContent = "Hide likes";
+  // Check if user is already logged in
+  const token = localStorage.getItem("token");
+  if (token) {
+    console.log("Token found in localStorage, switching to home");
+    switchToHome();
   } else {
-    likesPanel.classList.add("hidden");
-    likesToggle.textContent = "Show likes";
+    console.log("No token found, staying on login screen");
   }
-};
 
-// Toggle comments panel visibility
-const toggleCommentsPanel = (jobCard) => {
-  const commentsPanel = jobCard.querySelector(".comments-panel");
-  const commentsToggle = jobCard.querySelector(".comments-toggle");
+  // Login Form Submission
+  loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-  if (commentsPanel.classList.contains("hidden")) {
-    commentsPanel.classList.remove("hidden");
-    commentsToggle.textContent = "Hide comments";
-  } else {
-    commentsPanel.classList.add("hidden");
-    commentsToggle.textContent = "Show comments";
-  }
-};
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
 
-// Show the comment modal for a specific job
-const showCommentModal = (jobId) => {
-  commentJobId.value = jobId;
-  commentText.value = "";
-  commentModal.classList.remove("hidden");
-};
+    loginUser(email, password)
+      .then((data) => {
+        // Make sure data contains token and userId before storing
+        if (data && data.token && data.userId) {
+          // Store token and user ID
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userId", data.userId);
 
-// Hide the comment modal
-const hideCommentModal = () => {
-  commentModal.classList.add("hidden");
-};
+          // Clear form
+          loginForm.reset();
+
+          // Switch to home screen
+          switchToHome();
+        } else {
+          throw new Error("Missing token or userId in server response");
+        }
+      })
+      .catch((error) => {
+        showError(error.message);
+      });
+  });
+
+// Register Form Submission
+registerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    console.log("Register form submitted");
+
+    const email = document.getElementById("register-email").value;
+    const name = document.getElementById("register-name").value;
+    const password = document.getElementById("register-password").value;
+    const confirmPassword = document.getElementById(
+      "register-confirm-password"
+    ).value;
+
+    console.log("Form data collected:", {
+      email,
+      name,
+      password: "****",
+      confirmPassword: "****",
+    });
+
+    // Check if passwords match
+    if (password !== confirmPassword) {
+      console.log("Passwords do not match");
+      showError("Passwords do not match");
+      return;
+    }
+
+    console.log("Calling registerUser function");
+    registerUser(email, name, password)
+      .then((data) => {
+        console.log("Registration successful:", data);
+
+        // Make sure data contains token and userId before storing
+        if (data && data.token && data.userId) {
+          // Store token and user ID
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userId", data.userId);
+
+          // Clear form
+          registerForm.reset();
+
+          // Switch to home screen
+          switchToHome();
+        } else {
+          throw new Error("Missing token or userId in server response");
+        }
+      })
+      .catch((error) => {
+        console.error("Registration failed:", error);
+        showError(error.message);
+      });
+  });
+
+  // Navigation Between Forms
+  showRegisterLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    switchToRegister();
+  });
+
+  showLoginLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    switchToLogin();
+  });
+
+  // Logout Button
+  logoutBtn.addEventListener("click", logout);
+
+  // Close Error Popup
+  closeBtn.addEventListener("click", hideError);
+
+  // Pagination Handlers
+  prevPageBtn.addEventListener("click", () => {
+    if (currentStartIndex >= jobsPerPage) {
+      currentStartIndex -= jobsPerPage;
+      loadFeed();
+    }
+  });
+
+  nextPageBtn.addEventListener("click", () => {
+    currentStartIndex += jobsPerPage;
+    loadFeed();
+  });
+
+  // Modal Event Listeners
+  closeModalBtn.addEventListener("click", hideCommentModal);
+
+  // Close modal when clicking outside of it
+  window.addEventListener("click", (e) => {
+    if (e.target === commentModal) {
+      hideCommentModal();
+    }
+  });
+
+  // Handle comment form submission
+  commentForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const jobId = commentJobId.value;
+    const comment = commentText.value.trim();
+
+    if (!comment) {
+      showError("Comment cannot be empty");
+      return;
+    }
+
+    commentOnJob(jobId, comment)
+      .then(() => {
+        console.log(`Comment added to job ${jobId} successfully`);
+        hideCommentModal();
+
+        // Refresh the feed to show the new comment
+        loadFeed();
+      })
+      .catch((error) => {
+        console.error("Error adding comment:", error);
+        showError(`Failed to add comment: ${error.message}`);
+      });
+  });
+});
