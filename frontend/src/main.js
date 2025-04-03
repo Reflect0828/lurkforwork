@@ -526,6 +526,93 @@ const commentOnJob = (jobId, comment) => {
     });
 };
 
+// API Functions for Jobs
+
+// Add a new job
+const addJob = (jobData) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    console.error("No token found, user must login");
+    switchToLogin();
+    return Promise.reject("Not authenticated");
+  }
+
+  return fetch(`${API_URL}/job`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(jobData),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        if (response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else {
+          return response.json().then((data) => {
+            throw new Error(
+              data.error || `HTTP error! Status: ${response.status}`
+            );
+          });
+        }
+      }
+
+      return response.json();
+    })
+    .catch((error) => {
+      console.error("Error adding job:", error);
+      throw error;
+    });
+};
+
+// Update a job
+const updateJob = (jobData) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    console.error("No token found, user must login");
+    switchToLogin();
+    return Promise.reject("Not authenticated");
+  }
+
+  return fetch(`${API_URL}/job`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(jobData),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        if (response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else {
+          return response.json().then((data) => {
+            throw new Error(
+              data.error || `HTTP error! Status: ${response.status}`
+            );
+          });
+        }
+      }
+
+      return response.json();
+    })
+    .catch((error) => {
+      console.error("Error updating job:", error);
+      throw error;
+    });
+};
+
+
 // Helper Functions for Advanced Feed
 
 // Show the comment modal for a specific job
