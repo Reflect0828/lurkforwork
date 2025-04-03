@@ -51,10 +51,12 @@ const switchToLogin = () => {
   loginScreen.classList.remove("hidden");
 };
 
+// switchToHome function
 const switchToHome = () => {
   loginScreen.classList.add("hidden");
   registerScreen.classList.add("hidden");
   homeScreen.classList.remove("hidden");
+  profileScreen.classList.add("hidden");
 
   // Load feed when switching to home
   loadFeed();
@@ -506,7 +508,6 @@ const renderFeed = (jobs) => {
     jobFeed.appendChild(jobCard);
   });
 
-  // Show/hide pagination controls (part of 2.3.4, but included here for context)
   if (jobs.length >= jobsPerPage) {
     paginationControls.classList.remove("hidden");
     // Enable/disable buttons based on current position
