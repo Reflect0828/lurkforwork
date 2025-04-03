@@ -443,5 +443,66 @@ const createJobCard = (job) => {
   // Initial creator name (will be updated if needed)
   const creatorName = "Loading...";
 
+  // Build job card HTML - this includes information about:
+  // - Who created the job
+  // - When it was posted (time/date)
+  // - The job image
+  // - The job title
+  // - The job start date
+  // - The job description
+  // - The number of likes and comments
+  jobCard.innerHTML = `
+            <div class="job-header">
+                <span class="job-creator" data-creator-id="${
+                  job.creatorId
+                }">${creatorName}</span>
+                <span class="job-time">${timeDisplay}</span>
+            </div>
+            <div class="job-content">
+                <div class="job-image-container">
+                    ${imageHtml}
+                </div>
+                <h3 class="job-title">${job.title}</h3>
+                <div class="job-details">
+                    <span>Starting: ${formattedStartDate}</span>
+                </div>
+                <p class="job-description">${job.description}</p>
+            </div>
+            <div class="job-footer">
+                <div class="job-stats">
+                    <div class="job-likes">
+                        <span class="likes-count">${job.likes.length} like${
+    job.likes.length !== 1 ? "s" : ""
+  }</span>
+                    </div>
+                    <div class="job-comments">
+                        <span class="comments-count">${
+                          job.comments.length
+                        } comment${job.comments.length !== 1 ? "s" : ""}</span>
+                    </div>
+                </div>
+                <div class="job-actions">
+                    <!-- Action buttons will be added here in Milestone 3 -->
+                </div>
+            </div>`;
+
+  // Fetch and update creator name
+  if (job.creatorId) {
+    fetchUserInfo(job.creatorId)
+      .then((userData) => {
+        console.log("User data for job creator:", userData);
+        const creatorElement = jobCard.querySelector(".job-creator");
+        if (creatorElement) {
+          creatorElement.textContent = userData.name || `User ${job.creatorId}`;
+        }
+      })
+      .catch((error) => {
+        console.error(
+          `Error fetching user info for ID ${job.creatorId}:`,
+          error
+        );
+      });
+  }
+
   return jobCard;
 };
