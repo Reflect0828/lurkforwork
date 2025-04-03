@@ -1050,12 +1050,17 @@ const loadFeed = () => {
 
 // Show user profile screen
 const showUserProfile = (userId) => {
+  const currentUserId = localStorage.getItem("userId");
+  const isOwnProfile = userId === currentUserId;
+
   fetchUserProfile(userId)
     .then((userData) => {
       console.log("User profile data:", userData);
+
       // Update profile information
       profileName.textContent = userData.name || "No Name";
       profileEmail.textContent = userData.email || "No Email";
+
       // Set profile image if available
       if (userData.image) {
         profileImage.src = userData.image;
@@ -1063,11 +1068,13 @@ const showUserProfile = (userId) => {
         // Set default profile image
         profileImage.src = "https://via.placeholder.com/150?text=No+Image";
       }
+
       // Clear and update watchers list
       watchedCount.textContent = userData.usersWhoWatchMeUserIds
         ? Object.keys(userData.usersWhoWatchMeUserIds).length
         : 0;
       watchedByList.innerHTML = "";
+
       if (
         userData.usersWhoWatchMeUserIds &&
         Object.keys(userData.usersWhoWatchMeUserIds).length > 0
@@ -1093,15 +1100,18 @@ const showUserProfile = (userId) => {
                 `Error fetching watcher info for ID ${watcherId}:`,
                 error
               );
+
               // Still add a list item with the user ID if we couldn't fetch the name
               const listItem = document.createElement("li");
               listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">User ${watcherId}</span>`;
+
               // Add click event to watcher name
               listItem
                 .querySelector(".watcher-name")
                 .addEventListener("click", () => {
                   showUserProfile(watcherId);
                 });
+
               watchedByList.appendChild(listItem);
             });
         });
@@ -1111,10 +1121,50 @@ const showUserProfile = (userId) => {
         listItem.textContent = "No watchers yet";
         watchedByList.appendChild(listItem);
       }
+
       // Clear profile actions
       profileActions.innerHTML = "";
+
+      // Add appropriate buttons based on whether it's the user's own profile
+      if (isOwnProfile) {
+        // If it's the user's own profile, add an edit button
+        const editButton = document.createElement("button");
+        editButton.className = "btn-edit-profile";
+        editButton.textContent = "Edit Profile";
+        editButton.addEventListener("click", showEditProfileModal);
+        profileActions.appendChild(editButton);
+      } else {
+        // If it's another user's profile, add watch/unwatch button
+        const isWatching =
+          currentUserId &&
+          userData.usersWhoWatchMeUserIds &&
+          userData.usersWhoWatchMeUserIds[currentUserId];
+
+        const watchButton = document.createElement("button");
+        watchButton.className = isWatching ? "btn-unwatch" : "btn-watch";
+        watchButton.textContent = isWatching ? "Unwatch" : "Watch";
+        watchButton.addEventListener("click", () => {
+          // Toggle watch status
+          watchUser(userData.email, !isWatching)
+            .then(() => {
+              // Refresh profile after watching/unwatching
+              showUserProfile(userId);
+            })
+            .catch((error) => {
+              showError(
+                `Failed to ${isWatching ? "unwatch" : "watch"} user: ${
+                  error.message
+                }`
+              );
+            });
+        });
+
+        profileActions.appendChild(watchButton);
+      }
+
       // Display user's jobs
       profileJobFeed.innerHTML = "";
+
       if (userData.jobs && userData.jobs.length > 0) {
         // Sort jobs by createdAt date, newest first
         const sortedJobs = [...userData.jobs].sort((a, b) => {
