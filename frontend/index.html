@@ -276,6 +276,46 @@
       </div>
     </div>
 
+    <!-- Update Job Modal -->
+    <div id="update-job-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Update Job</h3>
+          <span class="close-update-job-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="update-job-form">
+            <input type="hidden" id="update-job-id" />
+            <div class="form-group">
+              <label for="update-job-title">Title</label>
+              <input type="text" id="update-job-title" required />
+            </div>
+            <div class="form-group">
+              <label for="update-job-start-date">Start Date</label>
+              <input type="date" id="update-job-start-date" required />
+            </div>
+            <div class="form-group">
+              <label for="update-job-description">Description</label>
+              <textarea
+                id="update-job-description"
+                rows="4"
+                required
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="update-job-image">New Image (optional)</label>
+              <input
+                type="file"
+                id="update-job-image"
+                accept="image/jpeg, image/png, image/jpg"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
     <script src="src/config.js"></script>
     <script src="src/helpers.js"></script>
     <script src="src/main.js"></script>
