@@ -14,6 +14,48 @@ import {
 const API_URL = `http://localhost:${BACKEND_PORT}`;
 console.log("API URL set to:", API_URL);
 
+// DOM Elements
+const loginScreen = document.getElementById("login-screen");
+const registerScreen = document.getElementById("register-screen");
+const homeScreen = document.getElementById("home-screen");
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+const showRegisterLink = document.getElementById("show-register");
+const showLoginLink = document.getElementById("show-login");
+
+// Helper Functions
+const showError = (message) => {
+  console.error(message);
+  alert(message);
+};
+
+const switchToRegister = () => {
+  loginScreen.classList.add("hidden");
+  registerScreen.classList.remove("hidden");
+};
+
+const switchToLogin = () => {
+  registerScreen.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+};
+
+const switchToHome = () => {
+  loginScreen.classList.add("hidden");
+  registerScreen.classList.add("hidden");
+  homeScreen.classList.remove("hidden");
+};
+
+// Helper function to check token status
+const checkAuthToken = () => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    console.error("No token found, user must login");
+    switchToLogin();
+    return false;
+  }
+  return true;
+};
+
 //login API function
 const loginUser = (email, password) => {
   console.log("Attempting to login with:", { email, password: "****" });
@@ -55,36 +97,6 @@ const loginUser = (email, password) => {
       throw error;
     });
 };
-
-// Login Form Submission
-loginForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const email = document.getElementById("login-email").value;
-  const password = document.getElementById("login-password").value;
-
-  loginUser(email, password)
-    .then((data) => {
-      // Make sure data contains token and userId before storing
-      if (data && data.token && data.userId) {
-        // Store token and user ID
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("userId", data.userId);
-
-        // Clear form
-        loginForm.reset();
-
-        // Switch to home screen
-        switchToHome();
-        addProfileButtons();
-      } else {
-        throw new Error("Missing token or userId in server response");
-      }
-    })
-    .catch((error) => {
-      showError(error.message);
-    });
-});
 
 //register API function
 const registerUser = (email, name, password) => {
@@ -141,74 +153,8 @@ const registerUser = (email, name, password) => {
     });
 };
 
-// Register Form Submission
-registerForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  console.log("Register form submitted");
-
-  const email = document.getElementById("register-email").value;
-  const name = document.getElementById("register-name").value;
-  const password = document.getElementById("register-password").value;
-  const confirmPassword = document.getElementById(
-    "register-confirm-password"
-  ).value;
-
-  console.log("Form data collected:", {
-    email,
-    name,
-    password: "****",
-    confirmPassword: "****",
-  });
-
-  // Check if passwords match
-  if (password !== confirmPassword) {
-    console.log("Passwords do not match");
-    showError("Passwords do not match");
-    return;
-  }
-
-  console.log("Calling registerUser function");
-  registerUser(email, name, password)
-    .then((data) => {
-      console.log("Registration successful:", data);
-
-      // Make sure data contains token and userId before storing
-      if (data && data.token && data.userId) {
-        // Store token and user ID
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("userId", data.userId);
-
-        // Clear form
-        registerForm.reset();
-
-        // Switch to home screen
-        switchToHome();
-        addProfileButtons();
-      } else {
-        throw new Error("Missing token or userId in server response");
-      }
-    })
-    .catch((error) => {
-      console.error("Registration failed:", error);
-      showError(error.message);
-    });
-});
-
-// Close Error Popup
-closeBtn.addEventListener("click", hideError);
-
+// Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("DOM loaded, checking for saved token");
-
-  //Check if the user is logged in
-  const token = localStorage.getItem("token");
-  if (token) {
-    console.log("Token found in localStorage, switching to home");
-    switchToHome();
-  } else {
-    console.log("No token found, staying on login screen");
-  }
-
   // Navigation Between Forms
   showRegisterLink.addEventListener("click", (e) => {
     e.preventDefault();
@@ -220,17 +166,46 @@ document.addEventListener("DOMContentLoaded", () => {
     switchToLogin();
   });
 
-  // Logout Button
-  logoutBtn.addEventListener("click", logout);
-});
+  // Login Form Submission
+  loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
 
-// Helper function to check token status
-const checkAuthToken = () => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    console.error("No token found, user must login");
-    switchToLogin();
-    return false;
-  }
-  return true;
-};
+    loginUser(email, password)
+      .then((data) => {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userId", data.userId);
+        switchToHome();
+      })
+      .catch((error) => {
+        showError(error.message);
+      });
+  });
+
+  // Register Form Submission
+  registerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("register-email").value;
+    const name = document.getElementById("register-name").value;
+    const password = document.getElementById("register-password").value;
+    const confirmPassword = document.getElementById(
+      "register-confirm-password"
+    ).value;
+
+    if (password !== confirmPassword) {
+      showError("Passwords do not match");
+      return;
+    }
+
+    registerUser(email, name, password)
+      .then((data) => {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userId", data.userId);
+        switchToHome();
+      })
+      .catch((error) => {
+        showError(error.message);
+      });
+  });
+});
