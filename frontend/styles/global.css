@@ -370,3 +370,96 @@ main {
     font-size: 1.1rem;
 }
 
+.likes-list,
+.comments-list {
+    list-style: none;
+    padding: 0;
+}
+
+.likes-list li,
+.comments-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.likes-list li:last-child,
+.comments-list li:last-child {
+    border-bottom: none;
+}
+
+.likes-toggle,
+.comments-toggle {
+    background: none;
+    border: none;
+    color: #0077b5;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.likes-toggle:hover,
+.comments-toggle:hover {
+    text-decoration: underline;
+}
+
+.comment-user {
+    font-weight: bold;
+    color: #0077b5;
+    margin-right: 8px;
+}
+
+.comment-text {
+    display: block;
+    margin-top: 4px;
+}
+
+/* Like Button States */
+.btn-like.liked {
+    color: #e91e63;
+    font-weight: bold;
+}
+
+/* Modal Styles for Comments */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+}
+
+.modal-content {
+    background-color: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #333;
+}
+
+.close-modal {
+    font-size: 24px;
+    font-weight: bold;
+    color: #777;
+    cursor: pointer;
+}
+
