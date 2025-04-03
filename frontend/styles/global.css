@@ -548,3 +548,76 @@ main {
     height: 100%;
     object-fit: cover;
 }
+
+.profile-info {
+    flex-grow: 1;
+}
+
+.profile-info h2 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-size: 1.8rem;
+}
+
+.profile-info p {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.profile-actions {
+    margin-top: 15px;
+}
+
+.btn-watch,
+.btn-unwatch,
+.btn-edit-profile {
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.btn-watch {
+    background-color: #0077b5;
+    color: white;
+    border: none;
+}
+
+.btn-watch:hover {
+    background-color: #005885;
+}
+
+.btn-unwatch {
+    background-color: white;
+    color: #0077b5;
+    border: 1px solid #0077b5;
+}
+
+.btn-unwatch:hover {
+    background-color: #f5f5f5;
+}
+
+.btn-edit-profile {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn-edit-profile:hover {
+    background-color: #e0e0e0;
+}
+
+/* Profile Stats */
+.profile-stats {
+    margin-bottom: 30px;
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.watched-by-count {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: #333;
+}
