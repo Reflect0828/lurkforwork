@@ -33,6 +33,35 @@ const commentText = document.getElementById("comment-text");
 const commentJobId = document.getElementById("comment-job-id");
 const closeModalBtn = document.querySelector(".close-modal");
 
+// DOM Elements for Profile Screen
+const profileScreen = document.getElementById("profile-screen");
+const backToFeedBtn = document.getElementById("back-to-feed");
+const profileLogoutBtn = document.getElementById("profile-logout-btn");
+
+const profileImage = document.getElementById("profile-image");
+const profileName = document.getElementById("profile-name");
+const profileEmail = document.getElementById("profile-email");
+const profileActions = document.getElementById("profile-actions");
+
+const watchedCount = document.getElementById("watched-count");
+const watchedByList = document.getElementById("watched-by-list");
+const profileJobFeed = document.getElementById("profile-job-feed");
+
+// DOM Elements for Edit Profile Modal
+const editProfileModal = document.getElementById("edit-profile-modal");
+const editProfileForm = document.getElementById("edit-profile-form");
+const editName = document.getElementById("edit-name");
+const editEmail = document.getElementById("edit-email");
+const editPassword = document.getElementById("edit-password");
+const editImage = document.getElementById("edit-image");
+const closeEditModal = document.querySelector(".close-edit-modal");
+
+// DOM Elements for Watch User Modal
+const watchUserModal = document.getElementById("watch-user-modal");
+const watchUserForm = document.getElementById("watch-user-form");
+const watchEmail = document.getElementById("watch-email");
+const closeWatchModal = document.querySelector(".close-watch-modal");
+
 // Feed State
 let currentFeedData = [];
 let currentStartIndex = 0;
@@ -62,9 +91,20 @@ const switchToHome = () => {
   loginScreen.classList.add("hidden");
   registerScreen.classList.add("hidden");
   homeScreen.classList.remove("hidden");
+  profileScreen.classList.add("hidden");
 
   // Load feed when switching to home
   loadFeed();
+};
+
+const switchToProfile = () => {
+  // Hide other screens
+  loginScreen.classList.add("hidden");
+  registerScreen.classList.add("hidden");
+  homeScreen.classList.add("hidden");
+
+  // Show profile screen
+  profileScreen.classList.remove("hidden");
 };
 
 const logout = () => {
@@ -74,6 +114,7 @@ const logout = () => {
 
   // Return to login screen
   homeScreen.classList.add("hidden");
+  profileScreen.classList.add("hidden");
   loginScreen.classList.remove("hidden");
 };
 
@@ -209,6 +250,7 @@ const fetchUserInfo = (userId) => {
       throw error;
     });
 };
+
 
 // API Function for Feed
 const fetchFeed = (start = 0) => {
@@ -782,8 +824,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   });
 
-// Register Form Submission
-registerForm.addEventListener("submit", (e) => {
+  // Register Form Submission
+  registerForm.addEventListener("submit", (e) => {
     e.preventDefault();
     console.log("Register form submitted");
 
@@ -899,4 +941,5 @@ registerForm.addEventListener("submit", (e) => {
         showError(`Failed to add comment: ${error.message}`);
       });
   });
+
 });
