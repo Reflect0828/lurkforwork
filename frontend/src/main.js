@@ -332,3 +332,50 @@ document.addEventListener("DOMContentLoaded", () => {
   // Close Error Popup
   closeBtn.addEventListener("click", hideError);
 });
+
+// API Function for Feed
+const fetchFeed = (start = 0) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    console.error("No token found, user must login");
+    switchToLogin();
+    return Promise.reject("Not authenticated");
+  }
+
+  console.log("Fetching feed with start index:", start);
+
+  return fetch(`${API_URL}/job/feed?start=${start}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then((response) => {
+      console.log("Feed response status:", response.status);
+
+      if (!response.ok) {
+        if (response.status === 403) {
+          // Token might be expired
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+      }
+
+      return response.json();
+    })
+    .then((data) => {
+      console.log("Feed data received:", data);
+      currentFeedData = data;
+      return data;
+    })
+    .catch((error) => {
+      console.error("Error fetching feed:", error);
+      throw error;
+    });
+};
