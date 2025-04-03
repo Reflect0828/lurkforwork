@@ -62,6 +62,26 @@ const watchUserForm = document.getElementById("watch-user-form");
 const watchEmail = document.getElementById("watch-email");
 const closeWatchModal = document.querySelector(".close-watch-modal");
 
+// DOM Elements for Add Job Modal
+const addJobBtn = document.getElementById("add-job-btn");
+const addJobModal = document.getElementById("add-job-modal");
+const addJobForm = document.getElementById("add-job-form");
+const jobTitle = document.getElementById("job-title");
+const jobStartDate = document.getElementById("job-start-date");
+const jobDescription = document.getElementById("job-description");
+const jobImage = document.getElementById("job-image");
+const closeAddJobModal = document.querySelector(".close-add-job-modal");
+
+// DOM Elements for Update Job Modal
+const updateJobModal = document.getElementById("update-job-modal");
+const updateJobForm = document.getElementById("update-job-form");
+const updateJobId = document.getElementById("update-job-id");
+const updateJobTitle = document.getElementById("update-job-title");
+const updateJobStartDate = document.getElementById("update-job-start-date");
+const updateJobDescription = document.getElementById("update-job-description");
+const updateJobImage = document.getElementById("update-job-image");
+const closeUpdateJobModal = document.querySelector(".close-update-job-modal");
+
 // Feed State
 let currentFeedData = [];
 let currentStartIndex = 0;
@@ -1444,4 +1464,5 @@ document.addEventListener("DOMContentLoaded", () => {
         showError(`Failed to watch user: ${error.message}`);
       });
   });
+
 });
