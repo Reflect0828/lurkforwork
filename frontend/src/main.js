@@ -1278,7 +1278,7 @@ const renderFeed = (jobs) => {
   });
 
   // Show/hide pagination controls
-  if (jobs.length >= jobsPerPage) {
+  if (jobs.length > 0) {
     paginationControls.classList.remove("hidden");
     prevPageBtn.disabled = currentStartIndex === 0;
     nextPageBtn.disabled = jobs.length < jobsPerPage;
