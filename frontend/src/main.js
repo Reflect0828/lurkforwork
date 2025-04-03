@@ -400,6 +400,46 @@ const likeJob = (jobId, turnon = true) => {
     });
 };
 
+// Comment on a job
+const commentOnJob = (jobId, comment) => {
+    const token = localStorage.getItem("token");
+  
+    if (!token) {
+      showError("You must be logged in to comment on jobs");
+      return Promise.reject("Not authenticated");
+    }
+  
+    return fetch(`${API_URL}/job/comment`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        id: jobId,
+        comment: comment,
+      }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          if (response.status === 403) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("userId");
+            switchToLogin();
+            throw new Error("Session expired. Please login again.");
+          } else {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+        }
+  
+        return response.json();
+      })
+      .catch((error) => {
+        console.error("Error commenting on job:", error);
+        throw error;
+      });
+  };
+
 // Rendering Functions
 const createJobCard = (job) => {
   const jobCard = document.createElement("div");
