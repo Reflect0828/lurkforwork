@@ -610,6 +610,92 @@ const createJobCard = (job) => {
       });
   }
 
+  // Like button
+  const likeButton = jobCard.querySelector(".btn-like");
+  if (likeButton) {
+    likeButton.addEventListener("click", () => {
+      const jobId = likeButton.dataset.jobId;
+      const isCurrentlyLiked = likeButton.classList.contains("liked");
+
+      // Optimistic UI update
+      likeButton.classList.toggle("liked");
+      likeButton.textContent = isCurrentlyLiked ? "Like" : "Unlike";
+
+      const likesCountElement = jobCard.querySelector(".likes-count");
+      let likesCount = parseInt(likesCountElement.textContent.split(" ")[0]);
+      likesCount = isCurrentlyLiked ? likesCount - 1 : likesCount + 1;
+      likesCountElement.textContent = `${likesCount} like${
+        likesCount !== 1 ? "s" : ""
+      }`;
+
+      // Update the likes panel if it exists
+      const likesToggle = jobCard.querySelector(".likes-toggle");
+      if (!likesToggle && likesCount > 0) {
+        // Add the toggle button if it doesn't exist
+        const likesDiv = jobCard.querySelector(".job-likes");
+        const newToggle = document.createElement("button");
+        newToggle.className = "likes-toggle";
+        newToggle.textContent = "Show likes";
+        newToggle.addEventListener("click", () => toggleLikesPanel(jobCard));
+        likesDiv.appendChild(newToggle);
+      } else if (likesToggle && likesCount === 0) {
+        // Remove the toggle button if there are no likes
+        likesToggle.remove();
+      }
+
+      // API call
+      likeJob(jobId, !isCurrentlyLiked)
+        .then(() => {
+          console.log(
+            `Job ${jobId} ${
+              isCurrentlyLiked ? "unliked" : "liked"
+            } successfully`
+          );
+
+          // Refresh the feed to get updated data
+          loadFeed();
+        })
+        .catch((error) => {
+          console.error("Error liking/unliking job:", error);
+          showError(
+            `Failed to ${isCurrentlyLiked ? "unlike" : "like"} job: ${
+              error.message
+            }`
+          );
+
+          // Revert UI changes on error
+          likeButton.classList.toggle("liked");
+          likeButton.textContent = isCurrentlyLiked ? "Unlike" : "Like";
+
+          likesCount = isCurrentlyLiked ? likesCount + 1 : likesCount - 1;
+          likesCountElement.textContent = `${likesCount} like${
+            likesCount !== 1 ? "s" : ""
+          }`;
+        });
+    });
+  }
+
+  // Comment button
+  const commentButton = jobCard.querySelector(".btn-comment");
+  if (commentButton) {
+    commentButton.addEventListener("click", () => {
+      const jobId = commentButton.dataset.jobId;
+      showCommentModal(jobId);
+    });
+  }
+
+  const likesToggle = jobCard.querySelector(".likes-toggle");
+  if (likesToggle) {
+    likesToggle.addEventListener("click", () => toggleLikesPanel(jobCard));
+  }
+
+  const commentsToggle = jobCard.querySelector(".comments-toggle");
+  if (commentsToggle) {
+    commentsToggle.addEventListener("click", () =>
+      toggleCommentsPanel(jobCard)
+    );
+  }
+
   return jobCard;
 };
 
@@ -732,4 +818,3 @@ const showCommentModal = (jobId) => {
 const hideCommentModal = () => {
   commentModal.classList.add("hidden");
 };
-
