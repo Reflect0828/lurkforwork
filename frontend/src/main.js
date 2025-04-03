@@ -1366,4 +1366,82 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   });
 
+  // Back to feed button
+  backToFeedBtn.addEventListener("click", () => {
+    profileScreen.classList.add("hidden");
+    homeScreen.classList.remove("hidden");
+    loadFeed(); // Refresh feed when returning
+  });
+
+  // Close edit profile modal
+  closeEditModal.addEventListener("click", hideEditProfileModal);
+
+  closeWatchModal.addEventListener("click", hideWatchUserModal);
+
+  // Handle edit profile form submission
+  editProfileForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = editName.value.trim();
+    const email = editEmail.value.trim();
+    const password = editPassword.value.trim();
+    const imageFile = editImage.files[0];
+
+    // Create update data object
+    const updateData = {};
+
+    if (name) updateData.name = name;
+    if (email) updateData.email = email;
+    if (password) updateData.password = password;
+
+    // Handle image upload if a file was selected
+    handleProfileImageUpload(imageFile)
+      .then((base64Image) => {
+        if (base64Image) {
+          updateData.image = base64Image;
+        }
+
+        // Update profile
+        return updateUserProfile(updateData);
+      })
+      .then(() => {
+        console.log("Profile updated successfully");
+        hideEditProfileModal();
+
+        // Refresh profile view
+        const userId = localStorage.getItem("userId");
+        if (userId) {
+          showUserProfile(userId);
+        }
+      })
+      .catch((error) => {
+        console.error("Error updating profile:", error);
+        showError(`Failed to update profile: ${error.message}`);
+      });
+  });
+
+  // Handle watch user form submission
+  watchUserForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const email = watchEmail.value.trim();
+
+    if (!email) {
+      showError("Please enter a valid email address");
+      return;
+    }
+
+    watchUser(email, true)
+      .then(() => {
+        console.log(`Successfully started watching user with email: ${email}`);
+        hideWatchUserModal();
+
+        // Refresh feed to show new watched user's posts
+        loadFeed();
+      })
+      .catch((error) => {
+        console.error("Error watching user:", error);
+        showError(`Failed to watch user: ${error.message}`);
+      });
+  });
 });
