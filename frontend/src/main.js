@@ -512,6 +512,46 @@ const hideCommentModal = () => {
   commentModal.classList.add("hidden");
 };
 
+// Show edit profile modal
+const showEditProfileModal = () => {
+  const userId = localStorage.getItem("userId");
+
+  if (!userId) {
+    showError("User ID not found. Please login again.");
+    return;
+  }
+
+  fetchUserProfile(userId)
+    .then((userData) => {
+      // Pre-fill form with current user data
+      editName.value = userData.name || "";
+      editEmail.value = userData.email || "";
+      editPassword.value = ""; // Always empty for security
+
+      // Show modal
+      editProfileModal.classList.remove("hidden");
+    })
+    .catch((error) => {
+      showError(`Failed to load user data: ${error.message}`);
+    });
+};
+
+// Hide edit profile modal
+const hideEditProfileModal = () => {
+  editProfileModal.classList.add("hidden");
+};
+
+// Show watch user modal
+const showWatchUserModal = () => {
+  watchEmail.value = "";
+  watchUserModal.classList.remove("hidden");
+};
+
+// Hide watch user modal
+const hideWatchUserModal = () => {
+  watchUserModal.classList.add("hidden");
+};
+
 // Toggle likes panel visibility
 const toggleLikesPanel = (jobCard) => {
   const likesPanel = jobCard.querySelector(".likes-panel");
