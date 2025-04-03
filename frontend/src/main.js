@@ -979,6 +979,28 @@ const createJobCard = (job) => {
     );
   }
 
+  const likeUserElements = jobCard.querySelectorAll(".like-user");
+  likeUserElements.forEach((element) => {
+    const userId = element.closest("li").dataset.userId;
+    if (userId) {
+      element.style.cursor = "pointer";
+      element.addEventListener("click", () => {
+        showUserProfile(userId);
+      });
+    }
+  });
+
+  const commentUserElements = jobCard.querySelectorAll(".comment-user");
+  commentUserElements.forEach((element) => {
+    const userId = element.closest("li").dataset.userId;
+    if (userId) {
+      element.style.cursor = "pointer";
+      element.addEventListener("click", () => {
+        showUserProfile(userId);
+      });
+    }
+  });
+
   return jobCard;
 };
 
