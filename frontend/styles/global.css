@@ -242,3 +242,48 @@ button {
     margin-top: 20px;
 }
 
+/* Job Card */
+.job-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.job-header {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.job-creator {
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+}
+
+.job-creator:hover {
+    text-decoration: underline;
+}
+
+.job-time {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.job-content {
+    padding: 15px;
+}
+
+.job-image-container {
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.job-image {
+    max-width: 100%;
+    max-height: 400px;
+    border-radius: 4px;
+}
