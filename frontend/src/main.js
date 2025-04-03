@@ -19,6 +19,7 @@ const logoutBtn = document.getElementById("logout-btn");
 
 const showRegisterLink = document.getElementById("show-register");
 const showLoginLink = document.getElementById("show-login");
+const jobFeed = document.getElementById("job-feed");
 
 // Helper Functions
 const showError = (message) => {
@@ -40,20 +41,20 @@ const switchToLogin = () => {
   loginScreen.classList.remove("hidden");
 };
 
-// Define loadFeed function
-const loadFeed = () => {
-  // This function should load posts for the feed
-  console.log("Loading feed...");
-  // Implement feed loading logic here
-};
-
 const switchToHome = () => {
   loginScreen.classList.add("hidden");
   registerScreen.classList.add("hidden");
   homeScreen.classList.remove("hidden");
-  
+
   // Load feed when switching to home
   loadFeed();
+};
+
+const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userId");
+  homeScreen.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
 };
 
 // API Functions
@@ -150,6 +151,57 @@ const registerUser = (email, name, password) => {
       console.error("Registration error:", error);
       throw error;
     });
+};
+
+// Feed Functions
+const loadFeed = () => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    showError("You must be logged in to view the feed");
+    return;
+  }
+
+  fetch(`${API_URL}/job/feed`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to load feed");
+      }
+      return response.json();
+    })
+    .then((jobs) => {
+      renderFeed(jobs);
+    })
+    .catch((error) => {
+      showError(error.message);
+    });
+};
+
+const renderFeed = (jobs) => {
+  jobFeed.innerHTML = "";
+  if (!jobs || jobs.length === 0) {
+    jobFeed.innerHTML = `
+        <div class="empty-feed-message">
+          <p>There are no jobs in your feed. Try watching some users!</p>
+        </div>
+      `;
+    return;
+  }
+
+  jobs.forEach((job) => {
+    const jobCard = document.createElement("div");
+    jobCard.className = "job-card";
+    jobCard.innerHTML = `
+        <h3>${job.title}</h3>
+        <p>${job.description}</p>
+      `;
+    jobFeed.appendChild(jobCard);
+  });
 };
 
 // Event Listeners
