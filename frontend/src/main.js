@@ -141,9 +141,9 @@ const logout = () => {
 // Set default date for job start date (today)
 const setDefaultDate = () => {
   const today = new Date();
-  const formattedDate = today.toISOString().substr(0, 10); // format as YYYY-MM-DD
+  const formattedDate = today.toISOString().substr(0, 10);
   jobStartDate.value = formattedDate;
-  jobStartDate.min = formattedDate; // Can't select dates before today
+  jobStartDate.min = formattedDate;
 };
 
 // API Functions
@@ -423,7 +423,6 @@ const fetchFeed = (start = 0) => {
 
       if (!response.ok) {
         if (response.status === 403) {
-          // Token might be expired
           localStorage.removeItem("token");
           localStorage.removeItem("userId");
           switchToLogin();
@@ -679,12 +678,9 @@ const showEditProfileModal = () => {
 
   fetchUserProfile(userId)
     .then((userData) => {
-      // Pre-fill form with current user data
       editName.value = userData.name || "";
       editEmail.value = userData.email || "";
-      editPassword.value = ""; // Always empty for security
-
-      // Show modal
+      editPassword.value = "";
       editProfileModal.classList.remove("hidden");
     })
     .catch((error) => {
@@ -872,7 +868,6 @@ const handleProfileImageUpload = (file) => {
 
 // Add profile buttons to home screen
 const addProfileButtons = () => {
-  // 只保留Watch User按钮的创建逻辑
   if (!document.querySelector("#watch-user-btn")) {
     const watchUserBtn = document.createElement("button");
     watchUserBtn.id = "watch-user-btn";
@@ -939,13 +934,11 @@ const createJobCard = (job) => {
 
   let timeDisplay;
   if (diffHours < 24) {
-    // Posted today, show hours and minutes
     const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
     timeDisplay = `${diffHours} hour${
       diffHours !== 1 ? "s" : ""
     } and ${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
   } else {
-    // Posted earlier, show date
     const day = postedDate.getDate().toString().padStart(2, "0");
     const month = (postedDate.getMonth() + 1).toString().padStart(2, "0");
     const year = postedDate.getFullYear();
@@ -967,23 +960,20 @@ const createJobCard = (job) => {
   let imageHtml = "";
   if (job.image && typeof job.image === "string") {
     if (job.image.startsWith("data:image")) {
-      // Correct format
       imageHtml = `<img src="${job.image}" alt="Job Image" class="job-image" 
                            onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
     } else {
-      // Try to fix if it's just the base64 part without the data:image prefix
       const fullImageSrc = `data:image/jpeg;base64,${job.image}`;
       console.log("Trying with prefix:", fullImageSrc);
       imageHtml = `<img src="${fullImageSrc}" alt="Job Image" class="job-image"
                            onerror="console.error('Image failed to load:', this.src); this.src='https://via.placeholder.com/300x200?text=Image+Error'; this.onerror=null;">`;
     }
   } else {
-    // No image data
     imageHtml = `<div class="no-image">No image available</div>`;
     console.log("No image data available for this job");
   }
 
-  // Initial creator name (will be updated if needed)
+  // Initial creator name
   const creatorName = "Loading...";
 
   // Check if current user has liked this job
@@ -1290,9 +1280,7 @@ const renderFeed = (jobs) => {
   // Show/hide pagination controls
   if (jobs.length >= jobsPerPage) {
     paginationControls.classList.remove("hidden");
-    // Enable/disable buttons based on current position
     prevPageBtn.disabled = currentStartIndex === 0;
-    // Next button will be handled by the API response in the future
     nextPageBtn.disabled = jobs.length < jobsPerPage;
   } else {
     paginationControls.classList.add("hidden");
@@ -1378,7 +1366,6 @@ const showUserProfile = (userId) => {
             });
         });
       } else {
-        // No watchers
         const listItem = document.createElement("li");
         listItem.textContent = "No watchers yet";
         watchedByList.appendChild(listItem);
@@ -1647,7 +1634,7 @@ document.addEventListener("DOMContentLoaded", () => {
   backToFeedBtn.addEventListener("click", () => {
     profileScreen.classList.add("hidden");
     homeScreen.classList.remove("hidden");
-    loadFeed(); // Refresh feed when returning
+    loadFeed();
   });
 
   // Close edit profile modal
