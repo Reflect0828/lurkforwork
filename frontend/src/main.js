@@ -192,28 +192,6 @@ const loadFeed = () => {
     });
 };
 
-const renderFeed = (jobs) => {
-  jobFeed.innerHTML = "";
-  if (!jobs || jobs.length === 0) {
-    jobFeed.innerHTML = `
-        <div class="empty-feed-message">
-          <p>There are no jobs in your feed. Try watching some users!</p>
-        </div>
-      `;
-    return;
-  }
-
-  jobs.forEach((job) => {
-    const jobCard = document.createElement("div");
-    jobCard.className = "job-card";
-    jobCard.innerHTML = `
-        <h3>${job.title}</h3>
-        <p>${job.description}</p>
-      `;
-    jobFeed.appendChild(jobCard);
-  });
-};
-
 // Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
   console.log("DOM loaded, checking for saved token");
@@ -505,4 +483,37 @@ const createJobCard = (job) => {
   }
 
   return jobCard;
+};
+
+const renderFeed = (jobs) => {
+  // Clear the current feed
+  jobFeed.innerHTML = "";
+
+  // Check if there are jobs to display
+  if (!jobs || jobs.length === 0) {
+    const emptyMessage = document.createElement("div");
+    emptyMessage.className = "empty-feed-message";
+    emptyMessage.innerHTML =
+      "<p>There are no jobs in your feed. Try watching some users!</p>";
+    jobFeed.appendChild(emptyMessage);
+    paginationControls.classList.add("hidden");
+    return;
+  }
+
+  // Render each job as a card
+  jobs.forEach((job) => {
+    const jobCard = createJobCard(job);
+    jobFeed.appendChild(jobCard);
+  });
+
+  // Show/hide pagination controls (part of 2.3.4, but included here for context)
+  if (jobs.length >= jobsPerPage) {
+    paginationControls.classList.remove("hidden");
+    // Enable/disable buttons based on current position
+    prevPageBtn.disabled = currentStartIndex === 0;
+    // Next button will be handled by the API response in the future
+    nextPageBtn.disabled = jobs.length < jobsPerPage;
+  } else {
+    paginationControls.classList.add("hidden");
+  }
 };
