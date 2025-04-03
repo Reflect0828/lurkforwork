@@ -703,3 +703,104 @@ main {
 .btn-watch-user:hover {
     background-color: #005885;
 }
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-image-container {
+        margin-right: 0;
+        margin-bottom: 15px;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-image-container {
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-info h2 {
+        font-size: 1.5rem;
+    }
+
+    .btn-watch,
+    .btn-unwatch,
+    .btn-edit-profile {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+    }
+}
+
+.like-user,
+.comment-user {
+    color: #0077b5;
+    cursor: pointer;
+}
+
+.like-user:hover,
+.comment-user:hover {
+    text-decoration: underline;
+}
+
+/* Add Job Button */
+.add-job-btn {
+    margin: 0 auto 20px auto;
+    display: block;
+    max-width: 200px;
+}
+
+/* Form textarea */
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+/* Date input styling */
+input[type="date"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+/* File input styling */
+input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+}
+
+/* Job Actions within the job card */
+.job-owner-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-update-job,
+.btn-delete-job {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
