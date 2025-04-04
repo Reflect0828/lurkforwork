@@ -746,6 +746,35 @@ const hideCommentModal = () => {
   commentModal.classList.add("hidden");
 };
 
+// Show edit profile modal
+const showEditProfileModal = () => {
+  const userId = localStorage.getItem("userId");
+
+  if (!userId) {
+    showError("User ID not found. Please login again.");
+    return;
+  }
+
+  // Clear form first
+  editProfileForm.reset();
+
+  fetchUserProfile(userId)
+    .then((userData) => {
+      console.log("Fetched user data for editing:", userData);
+
+      // Set form values
+      editName.value = userData.name || "";
+      editEmail.value = userData.email || "";
+      editPassword.value = ""; // Always clear password field
+
+      // Show modal
+      editProfileModal.classList.remove("hidden");
+    })
+    .catch((error) => {
+      console.error("Failed to load user data:", error);
+      showError(`Failed to load user data: ${error.message}`);
+    });
+};
 
 // Hide edit profile modal
 const hideEditProfileModal = () => {
