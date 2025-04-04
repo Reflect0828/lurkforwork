@@ -396,12 +396,15 @@ const updateUserProfile = (userData) => {
           switchToLogin();
           throw new Error("Session expired. Please login again.");
         } else {
-          return response.json()
-            .then(data => {
+          return response
+            .json()
+            .then((data) => {
               console.error("Error response data:", data);
-              throw new Error(data.error || `HTTP error! Status: ${response.status}`);
+              throw new Error(
+                data.error || `HTTP error! Status: ${response.status}`
+              );
             })
-            .catch(err => {
+            .catch((err) => {
               throw new Error(`HTTP error! Status: ${response.status}`);
             });
         }
@@ -1846,7 +1849,77 @@ document.addEventListener("DOMContentLoaded", () => {
   closeEditModal.addEventListener("click", hideEditProfileModal);
 
   closeWatchModal.addEventListener("click", hideWatchUserModal);
-  
+  // Handle edit profile form submission
+  editProfileForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    try {
+      const name = editName.value.trim();
+      const email = editEmail.value.trim();
+      const password = editPassword.value.trim();
+      const imageFile = editImage.files[0];
+
+      // Get current user data to compare
+      const userId = localStorage.getItem("userId");
+      const userData = await fetchUserProfile(userId);
+
+      // Create update data object with only changed fields
+      const updateData = {};
+
+      // Only include name if it changed
+      if (name !== userData.name) {
+        updateData.name = name;
+      }
+
+      // Only include email if it changed
+      if (email !== userData.email) {
+        updateData.email = email;
+      }
+
+      // Only add password if provided
+      if (password) {
+        updateData.password = password;
+      }
+
+      // If nothing changed, show message and return
+      if (Object.keys(updateData).length === 0 && !imageFile) {
+        alert("No changes detected");
+        hideEditProfileModal();
+        return;
+      }
+
+      console.log("Preparing to update profile with:", updateData);
+
+      // Process image if provided
+      if (imageFile) {
+        try {
+          const base64Image = await handleProfileImageUpload(imageFile);
+          if (base64Image) {
+            updateData.image = base64Image;
+          }
+        } catch (imgError) {
+          showError(`Image error: ${imgError.message}`);
+          return;
+        }
+      }
+
+      // Make the API call
+      const result = await updateUserProfile(updateData);
+      console.log("Update result:", result);
+
+      // Hide modal and show success
+      hideEditProfileModal();
+
+      // Show success alert
+      alert("Profile updated successfully!");
+
+      // Refresh profile
+      showUserProfile(userId);
+    } catch (error) {
+      console.error("Profile update failed:", error);
+      showError(`Failed to update profile: ${error.message}`);
+    }
+  });
   // Handle watch user form submission
   watchUserForm.addEventListener("submit", (e) => {
     e.preventDefault();
