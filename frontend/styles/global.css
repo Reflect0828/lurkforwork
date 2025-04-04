@@ -796,7 +796,8 @@ input[type="file"] {
     gap: 10px;
 }
 
-.btn-update-job, .btn-delete-job {
+.btn-update-job,
+.btn-delete-job {
     padding: 6px 12px;
     border-radius: 4px;
     font-size: 0.9rem;
@@ -858,7 +859,8 @@ input[type="file"] {
     gap: 15px;
 }
 
-.btn-confirm, .btn-cancel {
+.btn-confirm,
+.btn-cancel {
     padding: 8px 15px;
     border-radius: 4px;
     cursor: pointer;
@@ -890,8 +892,9 @@ input[type="file"] {
     .job-owner-actions {
         flex-direction: column;
     }
-    
-    .btn-update-job, .btn-delete-job {
+
+    .btn-update-job,
+    .btn-delete-job {
         width: 100%;
     }
 }
