@@ -1491,6 +1491,36 @@ const showUserProfile = (userId) => {
 
       profileActions.innerHTML = "";
 
+      if (isOwnProfile) {
+        const editButton = document.createElement("button");
+        editButton.className = "btn-edit-profile";
+        editButton.textContent = "Edit Profile";
+        editButton.addEventListener("click", showEditProfileModal);
+        profileActions.appendChild(editButton);
+      } else {
+        console.log("Current user ID:", currentUserId);
+        console.log("usersWhoWatchMeUserIds:", userData.usersWhoWatchMeUserIds);
+
+        let isWatching = false;
+
+        if (userData.usersWhoWatchMeUserIds) {
+          if (Array.isArray(userData.usersWhoWatchMeUserIds)) {
+            isWatching =
+              userData.usersWhoWatchMeUserIds.includes(currentUserId);
+          } else {
+            isWatching = !!userData.usersWhoWatchMeUserIds[currentUserId];
+          }
+        }
+
+        console.log("Is current user watching:", isWatching);
+
+        const watchButton = document.createElement("button");
+        watchButton.className = isWatching ? "btn-unwatch" : "btn-watch";
+        watchButton.textContent = isWatching ? "Unwatch" : "Watch";
+
+        profileActions.appendChild(watchButton);
+      }
+
       // Display user's jobs
       profileJobFeed.innerHTML = "";
 
