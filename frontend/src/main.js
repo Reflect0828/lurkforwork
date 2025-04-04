@@ -930,7 +930,51 @@ const hasUserLikedJob = (job) => {
 };
 
 // Handler for profile image upload
+const handleProfileImageUpload = (file) => {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      console.log("No file selected for upload");
+      resolve(null);
+      return;
+    }
 
+    console.log(
+      "Processing image file:",
+      file.name,
+      "Type:",
+      file.type,
+      "Size:",
+      file.size
+    );
+
+    // Check file type
+    if (!["image/jpeg", "image/png", "image/jpg"].includes(file.type)) {
+      reject(new Error("Please select a valid image file (JPEG or PNG)"));
+      return;
+    }
+
+    // Check file size (limit to 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      reject(
+        new Error(
+          "Image file is too large. Please select a file smaller than 5MB."
+        )
+      );
+      return;
+    }
+
+    // Convert to base64
+    fileToDataUrl(file)
+      .then((base64Image) => {
+        console.log("Image converted to base64 successfully");
+        resolve(base64Image);
+      })
+      .catch((error) => {
+        console.error("Error converting image to base64:", error);
+        reject(error);
+      });
+  });
+};
 
 // Add profile buttons to home screen
 const addProfileButtons = () => {
