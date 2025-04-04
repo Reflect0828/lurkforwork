@@ -340,6 +340,33 @@ const fetchUserProfile = (userId) => {
     });
 };
 
+function updateWatchersList(userData) {
+  watchedByList.innerHTML = "";
+
+  if (
+    userData.usersWhoWatchMeUserIds &&
+    userData.usersWhoWatchMeUserIds.length > 0
+  ) {
+    // Update count
+    watchedCount.textContent = userData.usersWhoWatchMeUserIds.length;
+
+    // Just display placeholder names since these aren't valid user IDs
+    watchedByList.innerHTML = "";
+
+    userData.usersWhoWatchMeUserIds.forEach((item, index) => {
+      const listItem = document.createElement("li");
+      listItem.innerHTML = `<span class="watcher-name">Watcher ${
+        index + 1
+      }</span>`;
+      watchedByList.appendChild(listItem);
+    });
+  } else {
+    watchedCount.textContent = "0";
+    const listItem = document.createElement("li");
+    listItem.textContent = "No watchers yet";
+    watchedByList.appendChild(listItem);
+  }
+}
 
 
 // API Function for Feed
