@@ -1411,12 +1411,15 @@ const showUserProfile = (userId) => {
     .then((userData) => {
       console.log("User profile data:", userData);
 
+      // Update profile information
       profileName.textContent = userData.name || "No Name";
       profileEmail.textContent = userData.email || "No Email";
 
+      // Set profile image if available
       if (userData.image) {
         profileImage.src = userData.image;
       } else {
+        // Set default profile image
         profileImage.src = "https://via.placeholder.com/150?text=No+Image";
       }
 
@@ -1483,9 +1486,12 @@ const showUserProfile = (userId) => {
         watchedByList.appendChild(listItem);
       }
 
+      // Clear profile actions
       profileActions.innerHTML = "";
 
+      // Add appropriate buttons based on whether it's the user's own profile
       if (isOwnProfile) {
+        // If it's the user's own profile, add an edit button
         const editButton = document.createElement("button");
         editButton.className = "btn-edit-profile";
         editButton.textContent = "Edit Profile";
@@ -1493,24 +1499,34 @@ const showUserProfile = (userId) => {
         profileActions.appendChild(editButton);
       } else {
         console.log("Current user ID:", currentUserId);
-        console.log("usersWhoWatchMeUserIds:", userData.usersWhoWatchMeUserIds);
+        console.log("User's watchers:", userData.usersWhoWatchMeUserIds);
 
         let isWatching = false;
 
         if (userData.usersWhoWatchMeUserIds) {
           if (Array.isArray(userData.usersWhoWatchMeUserIds)) {
             isWatching =
-              userData.usersWhoWatchMeUserIds.includes(currentUserId);
-          } else {
+              userData.usersWhoWatchMeUserIds.includes(
+                parseInt(currentUserId)
+              ) ||
+              userData.usersWhoWatchMeUserIds.includes(currentUserId) ||
+              userData.usersWhoWatchMeUserIds.includes(String(currentUserId));
+            console.log("Checking if array includes current user:", isWatching);
+          } else if (typeof userData.usersWhoWatchMeUserIds === "object") {
             isWatching = !!userData.usersWhoWatchMeUserIds[currentUserId];
+            console.log(
+              "Checking if object has current user as key:",
+              isWatching
+            );
           }
         }
 
-        console.log("Is current user watching:", isWatching);
+        console.log("Final watch status determination:", isWatching);
 
         const watchButton = document.createElement("button");
         watchButton.className = isWatching ? "btn-unwatch" : "btn-watch";
         watchButton.textContent = isWatching ? "Unwatch" : "Watch";
+
         watchButton.addEventListener("click", () => {
           const currentIsWatching =
             watchButton.classList.contains("btn-unwatch");
