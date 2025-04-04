@@ -378,13 +378,8 @@ const updateUserProfile = (userData) => {
     return Promise.reject("Not authenticated");
   }
 
-  // Add this to expose detailed network errors in the console
-  window.addEventListener("unhandledrejection", function (event) {
-    console.error("Unhandled promise rejection:", event.reason);
-  });
+  console.log("Sending profile update with data:", userData);
 
-  // Modify the fetch call in updateUserProfile:
-  console.log(`Making PUT request to ${API_URL}/user with body:`, userData);
   return fetch(`${API_URL}/user`, {
     method: "PUT",
     headers: {
@@ -393,10 +388,7 @@ const updateUserProfile = (userData) => {
     },
     body: JSON.stringify(userData),
   })
-    .then(async (response) => {
-      console.log("Received response status:", response.status);
-      console.log("Response headers:", [...response.headers.entries()]);
-
+    .then((response) => {
       if (!response.ok) {
         if (response.status === 403) {
           localStorage.removeItem("token");
@@ -404,15 +396,14 @@ const updateUserProfile = (userData) => {
           switchToLogin();
           throw new Error("Session expired. Please login again.");
         } else {
-          try {
-            const errorData = await response.json();
-            console.error("Error response data:", errorData);
-            throw new Error(
-              errorData.error || `HTTP error! Status: ${response.status}`
-            );
-          } catch (e) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
+          return response.json()
+            .then(data => {
+              console.error("Error response data:", data);
+              throw new Error(data.error || `HTTP error! Status: ${response.status}`);
+            })
+            .catch(err => {
+              throw new Error(`HTTP error! Status: ${response.status}`);
+            });
         }
       }
 
@@ -1855,7 +1846,7 @@ document.addEventListener("DOMContentLoaded", () => {
   closeEditModal.addEventListener("click", hideEditProfileModal);
 
   closeWatchModal.addEventListener("click", hideWatchUserModal);
-
+  
   // Handle watch user form submission
   watchUserForm.addEventListener("submit", (e) => {
     e.preventDefault();
