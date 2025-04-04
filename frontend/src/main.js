@@ -303,7 +303,42 @@ const fetchUserInfo = (userId) => {
     });
 };
 
+// Fetch a user's profile
+const fetchUserProfile = (userId) => {
+  const token = localStorage.getItem("token");
 
+  if (!token) {
+    console.error("No token found, user must login");
+    switchToLogin();
+    return Promise.reject("Not authenticated");
+  }
+
+  return fetch(`${API_URL}/user?userId=${userId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then((response) => {
+      if (!response.ok) {
+        if (response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          switchToLogin();
+          throw new Error("Session expired. Please login again.");
+        } else {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+      }
+
+      return response.json();
+    })
+    .catch((error) => {
+      console.error("Error fetching user profile:", error);
+      throw error;
+    });
+};
 
 
 
