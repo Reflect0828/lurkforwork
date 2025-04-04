@@ -1,1 +1,8 @@
-(optional) TODO!
+For my LurkForWork application, I went beyond the basic requirements to create a more polished and user-friendly experience.
+I spent a lot of time improving the form validation throughout the app. Instead of just showing generic errors, I added real-time validation that catches issues like mismatched passwords during registration and invalid email formats right as users type. For job postings, I made sure users can't select dates in the past, which prevents confusion.
+One thing I'm particularly proud of is the "optimistic UI" approach I implemented. When users like a post or comment, the UI updates immediately rather than waiting for the server response, making the app feel much faster and more responsive.
+I also put extra effort into the visual design with subtle transitions for modals and hover effects on buttons and links. These small touches make the application feel more professional and finished.
+I implemented token-based authentication for all API requests and added session management that handles token expiration properly, protecting user data.
+For images, I added client-side validation to check size and format before uploading, with fallbacks when images fail to load. This prevents users from experiencing broken images and improves the overall reliability.
+Finally, I enhanced the user profile system with a complete image upload feature and a watching system that updates in real-time, creating a more social and interactive experience.
+I believe they significantly improve the user experience and demonstrate a deeper understanding of what makes web applications effective and enjoyable to use.
