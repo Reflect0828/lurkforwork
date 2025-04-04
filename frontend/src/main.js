@@ -1603,6 +1603,23 @@ const showUserProfile = (userId) => {
                 watchedByList.appendChild(listItem);
               }
             })
+            .catch((error) => {
+              console.error(
+                `Failed to ${currentIsWatching ? "unwatch" : "watch"} user:`,
+                error
+              );
+
+              watchButton.className = currentIsWatching
+                ? "btn-unwatch"
+                : "btn-watch";
+              watchButton.textContent = currentIsWatching ? "Unwatch" : "Watch";
+
+              showError(
+                `Failed to ${currentIsWatching ? "unwatch" : "watch"} user: ${
+                  error.message
+                }`
+              );
+            });
         });
 
         profileActions.appendChild(watchButton);
