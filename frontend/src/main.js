@@ -252,41 +252,16 @@ const fetchUserInfo = (userId) => {
     return Promise.reject("Not authenticated");
   }
 
-  return fetch(`${API_URL}/user?userId=${userId}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  })
-    .then((response) => {
-      if (!response.ok) {
-        if (response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("userId");
-          switchToLogin();
-          throw new Error("Session expired. Please login again.");
-        } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-      }
+  console.log(`Fetching user info for ID: ${userId} (${typeof userId})`);
 
-      return response.json();
-    })
-    .catch((error) => {
-      console.error("Error fetching user info:", error);
-      throw error;
-    });
-};
+  console.log(
+    "Current user data from localStorage:",
+    localStorage.getItem("userData")
+  );
 
-// Fetch a user's profile
-const fetchUserProfile = (userId) => {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    console.error("No token found, user must login");
-    switchToLogin();
-    return Promise.reject("Not authenticated");
+  if (!userId || userId === "null" || userId === "undefined") {
+    console.warn(`Invalid userId: ${userId}`);
+    return Promise.resolve({ id: userId, name: `Unknown User` });
   }
 
   return fetch(`${API_URL}/user?userId=${userId}`, {
@@ -304,100 +279,33 @@ const fetchUserProfile = (userId) => {
           switchToLogin();
           throw new Error("Session expired. Please login again.");
         } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
+          console.error(
+            `Failed to fetch user ${userId} with status ${response.status}`
+          );
+          return { id: userId, name: `User ${userId}` };
         }
       }
-
       return response.json();
     })
+    .then((userData) => {
+      console.log(`User data for ID ${userId}:`, userData);
+
+      if (!userData.name) {
+        console.warn(`User ${userId} has no name in the response`);
+        userData.name = `User ${userId}`;
+      }
+
+      return userData;
+    })
     .catch((error) => {
-      console.error("Error fetching user profile:", error);
-      throw error;
+      console.error(`Error fetching user info for ID ${userId}:`, error);
+      return { id: userId, name: `User ${userId}` };
     });
 };
 
-// Update user's profile
-const updateUserProfile = (userData) => {
-  const token = localStorage.getItem("token");
 
-  if (!token) {
-    console.error("No token found, user must login");
-    switchToLogin();
-    return Promise.reject("Not authenticated");
-  }
 
-  return fetch(`${API_URL}/user`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(userData),
-  })
-    .then((response) => {
-      if (!response.ok) {
-        if (response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("userId");
-          switchToLogin();
-          throw new Error("Session expired. Please login again.");
-        } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-      }
 
-      return response.json();
-    })
-    .catch((error) => {
-      console.error("Error updating user profile:", error);
-      throw error;
-    });
-};
-
-// Watch/Unwatch a user
-const watchUser = (email, turnon = true) => {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    console.error("No token found, user must login");
-    switchToLogin();
-    return Promise.reject("Not authenticated");
-  }
-
-  return fetch(`${API_URL}/user/watch`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      email: email,
-      turnon: turnon,
-    }),
-  })
-    .then((response) => {
-      if (!response.ok) {
-        if (response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("userId");
-          switchToLogin();
-          throw new Error("Session expired. Please login again.");
-        } else if (response.status === 400) {
-          return response.json().then((data) => {
-            throw new Error(data.error || "Bad request");
-          });
-        } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-      }
-
-      return response.json();
-    })
-    .catch((error) => {
-      console.error("Error watching/unwatching user:", error);
-      throw error;
-    });
-};
 
 // API Function for Feed
 const fetchFeed = (start = 0) => {
@@ -667,26 +575,6 @@ const hideCommentModal = () => {
   commentModal.classList.add("hidden");
 };
 
-// Show edit profile modal
-const showEditProfileModal = () => {
-  const userId = localStorage.getItem("userId");
-
-  if (!userId) {
-    showError("User ID not found. Please login again.");
-    return;
-  }
-
-  fetchUserProfile(userId)
-    .then((userData) => {
-      editName.value = userData.name || "";
-      editEmail.value = userData.email || "";
-      editPassword.value = "";
-      editProfileModal.classList.remove("hidden");
-    })
-    .catch((error) => {
-      showError(`Failed to load user data: ${error.message}`);
-    });
-};
 
 // Hide edit profile modal
 const hideEditProfileModal = () => {
@@ -842,29 +730,7 @@ const hasUserLikedJob = (job) => {
 };
 
 // Handler for profile image upload
-const handleProfileImageUpload = (file) => {
-  return new Promise((resolve, reject) => {
-    if (!file) {
-      resolve(null);
-      return;
-    }
 
-    // Check file type
-    if (!["image/jpeg", "image/png", "image/jpg"].includes(file.type)) {
-      reject(new Error("Please select a valid image file (JPEG or PNG)"));
-      return;
-    }
-
-    // Convert to base64
-    fileToDataUrl(file)
-      .then((base64Image) => {
-        resolve(base64Image);
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
-};
 
 // Add profile buttons to home screen
 const addProfileButtons = () => {
@@ -1307,109 +1173,16 @@ const showUserProfile = (userId) => {
     .then((userData) => {
       console.log("User profile data:", userData);
 
-      // Update profile information
       profileName.textContent = userData.name || "No Name";
       profileEmail.textContent = userData.email || "No Email";
 
-      // Set profile image if available
       if (userData.image) {
         profileImage.src = userData.image;
       } else {
-        // Set default profile image
         profileImage.src = "https://via.placeholder.com/150?text=No+Image";
       }
 
-      // Clear and update watchers list
-      watchedCount.textContent = userData.usersWhoWatchMeUserIds
-        ? Object.keys(userData.usersWhoWatchMeUserIds).length
-        : 0;
-      watchedByList.innerHTML = "";
-
-      if (
-        userData.usersWhoWatchMeUserIds &&
-        Object.keys(userData.usersWhoWatchMeUserIds).length > 0
-      ) {
-        // Fetch and display watchers
-        Object.keys(userData.usersWhoWatchMeUserIds).forEach((watcherId) => {
-          fetchUserInfo(watcherId)
-            .then((watcherData) => {
-              const listItem = document.createElement("li");
-              listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">${watcherData.name}</span>`;
-
-              // Add click event to watcher name
-              listItem
-                .querySelector(".watcher-name")
-                .addEventListener("click", () => {
-                  showUserProfile(watcherId);
-                });
-
-              watchedByList.appendChild(listItem);
-            })
-            .catch((error) => {
-              console.error(
-                `Error fetching watcher info for ID ${watcherId}:`,
-                error
-              );
-
-              // Still add a list item with the user ID if we couldn't fetch the name
-              const listItem = document.createElement("li");
-              listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">User ${watcherId}</span>`;
-
-              // Add click event to watcher name
-              listItem
-                .querySelector(".watcher-name")
-                .addEventListener("click", () => {
-                  showUserProfile(watcherId);
-                });
-
-              watchedByList.appendChild(listItem);
-            });
-        });
-      } else {
-        const listItem = document.createElement("li");
-        listItem.textContent = "No watchers yet";
-        watchedByList.appendChild(listItem);
-      }
-
-      // Clear profile actions
       profileActions.innerHTML = "";
-
-      // Add appropriate buttons based on whether it's the user's own profile
-      if (isOwnProfile) {
-        // If it's the user's own profile, add an edit button
-        const editButton = document.createElement("button");
-        editButton.className = "btn-edit-profile";
-        editButton.textContent = "Edit Profile";
-        editButton.addEventListener("click", showEditProfileModal);
-        profileActions.appendChild(editButton);
-      } else {
-        // If it's another user's profile, add watch/unwatch button
-        const isWatching =
-          currentUserId &&
-          userData.usersWhoWatchMeUserIds &&
-          userData.usersWhoWatchMeUserIds[currentUserId];
-
-        const watchButton = document.createElement("button");
-        watchButton.className = isWatching ? "btn-unwatch" : "btn-watch";
-        watchButton.textContent = isWatching ? "Unwatch" : "Watch";
-        watchButton.addEventListener("click", () => {
-          // Toggle watch status
-          watchUser(userData.email, !isWatching)
-            .then(() => {
-              // Refresh profile after watching/unwatching
-              showUserProfile(userId);
-            })
-            .catch((error) => {
-              showError(
-                `Failed to ${isWatching ? "unwatch" : "watch"} user: ${
-                  error.message
-                }`
-              );
-            });
-        });
-
-        profileActions.appendChild(watchButton);
-      }
 
       // Display user's jobs
       profileJobFeed.innerHTML = "";
@@ -1641,48 +1414,6 @@ document.addEventListener("DOMContentLoaded", () => {
   closeEditModal.addEventListener("click", hideEditProfileModal);
 
   closeWatchModal.addEventListener("click", hideWatchUserModal);
-
-  // Handle edit profile form submission
-  editProfileForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const name = editName.value.trim();
-    const email = editEmail.value.trim();
-    const password = editPassword.value.trim();
-    const imageFile = editImage.files[0];
-
-    // Create update data object
-    const updateData = {};
-
-    if (name) updateData.name = name;
-    if (email) updateData.email = email;
-    if (password) updateData.password = password;
-
-    // Handle image upload if a file was selected
-    handleProfileImageUpload(imageFile)
-      .then((base64Image) => {
-        if (base64Image) {
-          updateData.image = base64Image;
-        }
-
-        // Update profile
-        return updateUserProfile(updateData);
-      })
-      .then(() => {
-        console.log("Profile updated successfully");
-        hideEditProfileModal();
-
-        // Refresh profile view
-        const userId = localStorage.getItem("userId");
-        if (userId) {
-          showUserProfile(userId);
-        }
-      })
-      .catch((error) => {
-        console.error("Error updating profile:", error);
-        showError(`Failed to update profile: ${error.message}`);
-      });
-  });
 
   // Handle watch user form submission
   watchUserForm.addEventListener("submit", (e) => {
