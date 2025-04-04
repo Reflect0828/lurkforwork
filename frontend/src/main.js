@@ -1426,6 +1426,69 @@ const showUserProfile = (userId) => {
         profileImage.src = "https://via.placeholder.com/150?text=No+Image";
       }
 
+      if (userData.usersWhoWatchMeUserIds) {
+        const watcherIds = Array.isArray(userData.usersWhoWatchMeUserIds)
+          ? userData.usersWhoWatchMeUserIds
+          : Object.keys(userData.usersWhoWatchMeUserIds);
+
+        watchedCount.textContent = watcherIds.length;
+
+        if (watcherIds.length > 0) {
+          watchedByList.innerHTML = "<li>Loading watchers...</li>";
+
+          const watcherPromises = watcherIds.map((watcherId) => {
+            return fetchUserInfo(watcherId)
+              .then((watcherData) => {
+                return {
+                  id: watcherId,
+                  name: watcherData.name || `User ${watcherId}`,
+                };
+              })
+              .catch((error) => {
+                console.error(`Error fetching watcher ${watcherId}:`, error);
+                return {
+                  id: watcherId,
+                  name: `User ${watcherId}`,
+                };
+              });
+          });
+
+          Promise.all(watcherPromises).then((watchers) => {
+            watchedByList.innerHTML = "";
+
+            if (watchers.length > 0) {
+              watchers.forEach((watcher) => {
+                const listItem = document.createElement("li");
+                listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcher.id}">${watcher.name}</span>`;
+
+                listItem
+                  .querySelector(".watcher-name")
+                  .addEventListener("click", () => {
+                    showUserProfile(watcher.id);
+                  });
+
+                watchedByList.appendChild(listItem);
+              });
+            } else {
+              const listItem = document.createElement("li");
+              listItem.textContent = "No watchers yet";
+              watchedByList.appendChild(listItem);
+            }
+          });
+        } else {
+          watchedByList.innerHTML = "";
+          const listItem = document.createElement("li");
+          listItem.textContent = "No watchers yet";
+          watchedByList.appendChild(listItem);
+        }
+      } else {
+        watchedCount.textContent = "0";
+        watchedByList.innerHTML = "";
+        const listItem = document.createElement("li");
+        listItem.textContent = "No watchers yet";
+        watchedByList.appendChild(listItem);
+      }
+
       profileActions.innerHTML = "";
 
       // Display user's jobs
