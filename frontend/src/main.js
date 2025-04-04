@@ -252,6 +252,18 @@ const fetchUserInfo = (userId) => {
     return Promise.reject("Not authenticated");
   }
 
+  console.log(`Fetching user info for ID: ${userId} (${typeof userId})`);
+
+  console.log(
+    "Current user data from localStorage:",
+    localStorage.getItem("userData")
+  );
+
+  if (!userId || userId === "null" || userId === "undefined") {
+    console.warn(`Invalid userId: ${userId}`);
+    return Promise.resolve({ id: userId, name: `Unknown User` });
+  }
+
   return fetch(`${API_URL}/user?userId=${userId}`, {
     method: "GET",
     headers: {
@@ -267,15 +279,27 @@ const fetchUserInfo = (userId) => {
           switchToLogin();
           throw new Error("Session expired. Please login again.");
         } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
+          console.error(
+            `Failed to fetch user ${userId} with status ${response.status}`
+          );
+          return { id: userId, name: `User ${userId}` };
         }
       }
-
       return response.json();
     })
+    .then((userData) => {
+      console.log(`User data for ID ${userId}:`, userData);
+
+      if (!userData.name) {
+        console.warn(`User ${userId} has no name in the response`);
+        userData.name = `User ${userId}`;
+      }
+
+      return userData;
+    })
     .catch((error) => {
-      console.error("Error fetching user info:", error);
-      throw error;
+      console.error(`Error fetching user info for ID ${userId}:`, error);
+      return { id: userId, name: `User ${userId}` };
     });
 };
 
@@ -316,6 +340,34 @@ const fetchUserProfile = (userId) => {
     });
 };
 
+function updateWatchersList(userData) {
+  watchedByList.innerHTML = "";
+
+  if (
+    userData.usersWhoWatchMeUserIds &&
+    userData.usersWhoWatchMeUserIds.length > 0
+  ) {
+    // Update count
+    watchedCount.textContent = userData.usersWhoWatchMeUserIds.length;
+
+    // Just display placeholder names since these aren't valid user IDs
+    watchedByList.innerHTML = "";
+
+    userData.usersWhoWatchMeUserIds.forEach((item, index) => {
+      const listItem = document.createElement("li");
+      listItem.innerHTML = `<span class="watcher-name">Watcher ${
+        index + 1
+      }</span>`;
+      watchedByList.appendChild(listItem);
+    });
+  } else {
+    watchedCount.textContent = "0";
+    const listItem = document.createElement("li");
+    listItem.textContent = "No watchers yet";
+    watchedByList.appendChild(listItem);
+  }
+}
+
 // Update user's profile
 const updateUserProfile = (userData) => {
   const token = localStorage.getItem("token");
@@ -325,6 +377,8 @@ const updateUserProfile = (userData) => {
     switchToLogin();
     return Promise.reject("Not authenticated");
   }
+
+  console.log("Sending profile update with data:", userData);
 
   return fetch(`${API_URL}/user`, {
     method: "PUT",
@@ -342,7 +396,17 @@ const updateUserProfile = (userData) => {
           switchToLogin();
           throw new Error("Session expired. Please login again.");
         } else {
-          throw new Error(`HTTP error! Status: ${response.status}`);
+          return response
+            .json()
+            .then((data) => {
+              console.error("Error response data:", data);
+              throw new Error(
+                data.error || `HTTP error! Status: ${response.status}`
+              );
+            })
+            .catch((err) => {
+              throw new Error(`HTTP error! Status: ${response.status}`);
+            });
         }
       }
 
@@ -364,6 +428,8 @@ const watchUser = (email, turnon = true) => {
     return Promise.reject("Not authenticated");
   }
 
+  console.log(`Calling watch API with email: ${email}, turnon: ${turnon}`);
+
   return fetch(`${API_URL}/user/watch`, {
     method: "PUT",
     headers: {
@@ -376,6 +442,8 @@ const watchUser = (email, turnon = true) => {
     }),
   })
     .then((response) => {
+      console.log("Watch API response status:", response.status);
+
       if (!response.ok) {
         if (response.status === 403) {
           localStorage.removeItem("token");
@@ -384,6 +452,7 @@ const watchUser = (email, turnon = true) => {
           throw new Error("Session expired. Please login again.");
         } else if (response.status === 400) {
           return response.json().then((data) => {
+            console.error("Watch API error:", data);
             throw new Error(data.error || "Bad request");
           });
         } else {
@@ -392,6 +461,10 @@ const watchUser = (email, turnon = true) => {
       }
 
       return response.json();
+    })
+    .then((data) => {
+      console.log("Watch API success response:", data);
+      return data;
     })
     .catch((error) => {
       console.error("Error watching/unwatching user:", error);
@@ -676,14 +749,23 @@ const showEditProfileModal = () => {
     return;
   }
 
+  // Clear form first
+  editProfileForm.reset();
+
   fetchUserProfile(userId)
     .then((userData) => {
+      console.log("Fetched user data for editing:", userData);
+
+      // Set form values
       editName.value = userData.name || "";
       editEmail.value = userData.email || "";
-      editPassword.value = "";
+      editPassword.value = ""; // Always clear password field
+
+      // Show modal
       editProfileModal.classList.remove("hidden");
     })
     .catch((error) => {
+      console.error("Failed to load user data:", error);
       showError(`Failed to load user data: ${error.message}`);
     });
 };
@@ -845,9 +927,19 @@ const hasUserLikedJob = (job) => {
 const handleProfileImageUpload = (file) => {
   return new Promise((resolve, reject) => {
     if (!file) {
+      console.log("No file selected for upload");
       resolve(null);
       return;
     }
+
+    console.log(
+      "Processing image file:",
+      file.name,
+      "Type:",
+      file.type,
+      "Size:",
+      file.size
+    );
 
     // Check file type
     if (!["image/jpeg", "image/png", "image/jpg"].includes(file.type)) {
@@ -855,12 +947,24 @@ const handleProfileImageUpload = (file) => {
       return;
     }
 
+    // Check file size (limit to 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      reject(
+        new Error(
+          "Image file is too large. Please select a file smaller than 5MB."
+        )
+      );
+      return;
+    }
+
     // Convert to base64
     fileToDataUrl(file)
       .then((base64Image) => {
+        console.log("Image converted to base64 successfully");
         resolve(base64Image);
       })
       .catch((error) => {
+        console.error("Error converting image to base64:", error);
         reject(error);
       });
   });
@@ -1319,53 +1423,64 @@ const showUserProfile = (userId) => {
         profileImage.src = "https://via.placeholder.com/150?text=No+Image";
       }
 
-      // Clear and update watchers list
-      watchedCount.textContent = userData.usersWhoWatchMeUserIds
-        ? Object.keys(userData.usersWhoWatchMeUserIds).length
-        : 0;
-      watchedByList.innerHTML = "";
+      if (userData.usersWhoWatchMeUserIds) {
+        const watcherIds = Array.isArray(userData.usersWhoWatchMeUserIds)
+          ? userData.usersWhoWatchMeUserIds
+          : Object.keys(userData.usersWhoWatchMeUserIds);
 
-      if (
-        userData.usersWhoWatchMeUserIds &&
-        Object.keys(userData.usersWhoWatchMeUserIds).length > 0
-      ) {
-        // Fetch and display watchers
-        Object.keys(userData.usersWhoWatchMeUserIds).forEach((watcherId) => {
-          fetchUserInfo(watcherId)
-            .then((watcherData) => {
+        watchedCount.textContent = watcherIds.length;
+
+        if (watcherIds.length > 0) {
+          watchedByList.innerHTML = "<li>Loading watchers...</li>";
+
+          const watcherPromises = watcherIds.map((watcherId) => {
+            return fetchUserInfo(watcherId)
+              .then((watcherData) => {
+                return {
+                  id: watcherId,
+                  name: watcherData.name || `User ${watcherId}`,
+                };
+              })
+              .catch((error) => {
+                console.error(`Error fetching watcher ${watcherId}:`, error);
+                return {
+                  id: watcherId,
+                  name: `User ${watcherId}`,
+                };
+              });
+          });
+
+          Promise.all(watcherPromises).then((watchers) => {
+            watchedByList.innerHTML = "";
+
+            if (watchers.length > 0) {
+              watchers.forEach((watcher) => {
+                const listItem = document.createElement("li");
+                listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcher.id}">${watcher.name}</span>`;
+
+                listItem
+                  .querySelector(".watcher-name")
+                  .addEventListener("click", () => {
+                    showUserProfile(watcher.id);
+                  });
+
+                watchedByList.appendChild(listItem);
+              });
+            } else {
               const listItem = document.createElement("li");
-              listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">${watcherData.name}</span>`;
-
-              // Add click event to watcher name
-              listItem
-                .querySelector(".watcher-name")
-                .addEventListener("click", () => {
-                  showUserProfile(watcherId);
-                });
-
+              listItem.textContent = "No watchers yet";
               watchedByList.appendChild(listItem);
-            })
-            .catch((error) => {
-              console.error(
-                `Error fetching watcher info for ID ${watcherId}:`,
-                error
-              );
-
-              // Still add a list item with the user ID if we couldn't fetch the name
-              const listItem = document.createElement("li");
-              listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcherId}">User ${watcherId}</span>`;
-
-              // Add click event to watcher name
-              listItem
-                .querySelector(".watcher-name")
-                .addEventListener("click", () => {
-                  showUserProfile(watcherId);
-                });
-
-              watchedByList.appendChild(listItem);
-            });
-        });
+            }
+          });
+        } else {
+          watchedByList.innerHTML = "";
+          const listItem = document.createElement("li");
+          listItem.textContent = "No watchers yet";
+          watchedByList.appendChild(listItem);
+        }
       } else {
+        watchedCount.textContent = "0";
+        watchedByList.innerHTML = "";
         const listItem = document.createElement("li");
         listItem.textContent = "No watchers yet";
         watchedByList.appendChild(listItem);
@@ -1383,25 +1498,134 @@ const showUserProfile = (userId) => {
         editButton.addEventListener("click", showEditProfileModal);
         profileActions.appendChild(editButton);
       } else {
-        // If it's another user's profile, add watch/unwatch button
-        const isWatching =
-          currentUserId &&
-          userData.usersWhoWatchMeUserIds &&
-          userData.usersWhoWatchMeUserIds[currentUserId];
+        console.log("Current user ID:", currentUserId);
+        console.log("User's watchers:", userData.usersWhoWatchMeUserIds);
+
+        let isWatching = false;
+
+        if (userData.usersWhoWatchMeUserIds) {
+          if (Array.isArray(userData.usersWhoWatchMeUserIds)) {
+            isWatching =
+              userData.usersWhoWatchMeUserIds.includes(
+                parseInt(currentUserId)
+              ) ||
+              userData.usersWhoWatchMeUserIds.includes(currentUserId) ||
+              userData.usersWhoWatchMeUserIds.includes(String(currentUserId));
+            console.log("Checking if array includes current user:", isWatching);
+          } else if (typeof userData.usersWhoWatchMeUserIds === "object") {
+            isWatching = !!userData.usersWhoWatchMeUserIds[currentUserId];
+            console.log(
+              "Checking if object has current user as key:",
+              isWatching
+            );
+          }
+        }
+
+        console.log("Final watch status determination:", isWatching);
 
         const watchButton = document.createElement("button");
         watchButton.className = isWatching ? "btn-unwatch" : "btn-watch";
         watchButton.textContent = isWatching ? "Unwatch" : "Watch";
+
         watchButton.addEventListener("click", () => {
-          // Toggle watch status
-          watchUser(userData.email, !isWatching)
-            .then(() => {
-              // Refresh profile after watching/unwatching
-              showUserProfile(userId);
+          const currentIsWatching =
+            watchButton.classList.contains("btn-unwatch");
+          watchButton.className = currentIsWatching
+            ? "btn-watch"
+            : "btn-unwatch";
+          watchButton.textContent = currentIsWatching ? "Watch" : "Unwatch";
+          console.log(
+            "Watch button clicked. Current state:",
+            currentIsWatching
+          );
+          console.log(
+            "Calling API to",
+            !currentIsWatching ? "watch" : "unwatch",
+            "user:",
+            userData.email
+          );
+          watchUser(userData.email, !currentIsWatching)
+            .then((response) => {
+              console.log("Watch API response:", response);
+              console.log(
+                `Successfully ${
+                  currentIsWatching ? "unwatched" : "watched"
+                } user ${userData.email}`
+              );
+
+              const currentCount = parseInt(watchedCount.textContent || "0");
+              const newCount = currentIsWatching
+                ? Math.max(0, currentCount - 1)
+                : currentCount + 1;
+              watchedCount.textContent = newCount;
+
+              return fetchUserProfile(userId);
+            })
+            .then((updatedUserData) => {
+              console.log(
+                "Updated user profile after watch change:",
+                updatedUserData
+              );
+
+              const updatedWatcherIds = Array.isArray(
+                updatedUserData.usersWhoWatchMeUserIds
+              )
+                ? updatedUserData.usersWhoWatchMeUserIds
+                : Object.keys(updatedUserData.usersWhoWatchMeUserIds);
+
+              watchedCount.textContent = updatedWatcherIds.length;
+
+              if (updatedWatcherIds.length > 0) {
+                watchedByList.innerHTML = "<li>Updating watchers...</li>";
+                const updatedWatcherPromises = updatedWatcherIds.map(
+                  (watcherId) => {
+                    return fetchUserInfo(watcherId)
+                      .then((watcherData) => ({
+                        id: watcherId,
+                        name: watcherData.name || `User ${watcherId}`,
+                      }))
+                      .catch((error) => ({
+                        id: watcherId,
+                        name: `User ${watcherId}`,
+                      }));
+                  }
+                );
+
+                Promise.all(updatedWatcherPromises).then((watchers) => {
+                  watchedByList.innerHTML = "";
+
+                  watchers.forEach((watcher) => {
+                    const listItem = document.createElement("li");
+                    listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcher.id}">${watcher.name}</span>`;
+                    listItem
+                      .querySelector(".watcher-name")
+                      .addEventListener("click", () => {
+                        showUserProfile(watcher.id);
+                      });
+
+                    watchedByList.appendChild(listItem);
+                  });
+                });
+              } else {
+                watchedByList.innerHTML = "";
+                const listItem = document.createElement("li");
+                listItem.textContent = "No watchers yet";
+                watchedByList.appendChild(listItem);
+              }
             })
             .catch((error) => {
+              console.error(
+                `Failed to ${currentIsWatching ? "unwatch" : "watch"} user:`,
+                error
+              );
+
+              watchButton.className = currentIsWatching
+                ? "btn-unwatch"
+                : "btn-watch";
+              watchButton.textContent = currentIsWatching ? "Unwatch" : "Watch";
+
               showError(
-                `Failed to ${isWatching ? "unwatch" : "watch"} user: ${
+                `Failed to ${currentIsWatching ? "unwatch" : "watch"} user: ${
                   error.message
                 }`
               );
@@ -1641,49 +1865,77 @@ document.addEventListener("DOMContentLoaded", () => {
   closeEditModal.addEventListener("click", hideEditProfileModal);
 
   closeWatchModal.addEventListener("click", hideWatchUserModal);
-
   // Handle edit profile form submission
-  editProfileForm.addEventListener("submit", (e) => {
+  editProfileForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const name = editName.value.trim();
-    const email = editEmail.value.trim();
-    const password = editPassword.value.trim();
-    const imageFile = editImage.files[0];
+    try {
+      const name = editName.value.trim();
+      const email = editEmail.value.trim();
+      const password = editPassword.value.trim();
+      const imageFile = editImage.files[0];
 
-    // Create update data object
-    const updateData = {};
+      // Get current user data to compare
+      const userId = localStorage.getItem("userId");
+      const userData = await fetchUserProfile(userId);
 
-    if (name) updateData.name = name;
-    if (email) updateData.email = email;
-    if (password) updateData.password = password;
+      // Create update data object with only changed fields
+      const updateData = {};
 
-    // Handle image upload if a file was selected
-    handleProfileImageUpload(imageFile)
-      .then((base64Image) => {
-        if (base64Image) {
-          updateData.image = base64Image;
-        }
+      // Only include name if it changed
+      if (name !== userData.name) {
+        updateData.name = name;
+      }
 
-        // Update profile
-        return updateUserProfile(updateData);
-      })
-      .then(() => {
-        console.log("Profile updated successfully");
+      // Only include email if it changed
+      if (email !== userData.email) {
+        updateData.email = email;
+      }
+
+      // Only add password if provided
+      if (password) {
+        updateData.password = password;
+      }
+
+      // If nothing changed, show message and return
+      if (Object.keys(updateData).length === 0 && !imageFile) {
+        alert("No changes detected");
         hideEditProfileModal();
+        return;
+      }
 
-        // Refresh profile view
-        const userId = localStorage.getItem("userId");
-        if (userId) {
-          showUserProfile(userId);
+      console.log("Preparing to update profile with:", updateData);
+
+      // Process image if provided
+      if (imageFile) {
+        try {
+          const base64Image = await handleProfileImageUpload(imageFile);
+          if (base64Image) {
+            updateData.image = base64Image;
+          }
+        } catch (imgError) {
+          showError(`Image error: ${imgError.message}`);
+          return;
         }
-      })
-      .catch((error) => {
-        console.error("Error updating profile:", error);
-        showError(`Failed to update profile: ${error.message}`);
-      });
-  });
+      }
 
+      // Make the API call
+      const result = await updateUserProfile(updateData);
+      console.log("Update result:", result);
+
+      // Hide modal and show success
+      hideEditProfileModal();
+
+      // Show success alert
+      alert("Profile updated successfully!");
+
+      // Refresh profile
+      showUserProfile(userId);
+    } catch (error) {
+      console.error("Profile update failed:", error);
+      showError(`Failed to update profile: ${error.message}`);
+    }
+  });
   // Handle watch user form submission
   watchUserForm.addEventListener("submit", (e) => {
     e.preventDefault();
