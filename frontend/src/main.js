@@ -1517,6 +1517,93 @@ const showUserProfile = (userId) => {
         const watchButton = document.createElement("button");
         watchButton.className = isWatching ? "btn-unwatch" : "btn-watch";
         watchButton.textContent = isWatching ? "Unwatch" : "Watch";
+        watchButton.addEventListener("click", () => {
+          const currentIsWatching =
+            watchButton.classList.contains("btn-unwatch");
+          watchButton.className = currentIsWatching
+            ? "btn-watch"
+            : "btn-unwatch";
+          watchButton.textContent = currentIsWatching ? "Watch" : "Unwatch";
+          console.log(
+            "Watch button clicked. Current state:",
+            currentIsWatching
+          );
+          console.log(
+            "Calling API to",
+            !currentIsWatching ? "watch" : "unwatch",
+            "user:",
+            userData.email
+          );
+          watchUser(userData.email, !currentIsWatching)
+            .then((response) => {
+              console.log("Watch API response:", response);
+              console.log(
+                `Successfully ${
+                  currentIsWatching ? "unwatched" : "watched"
+                } user ${userData.email}`
+              );
+
+              const currentCount = parseInt(watchedCount.textContent || "0");
+              const newCount = currentIsWatching
+                ? Math.max(0, currentCount - 1)
+                : currentCount + 1;
+              watchedCount.textContent = newCount;
+
+              return fetchUserProfile(userId);
+            })
+            .then((updatedUserData) => {
+              console.log(
+                "Updated user profile after watch change:",
+                updatedUserData
+              );
+
+              const updatedWatcherIds = Array.isArray(
+                updatedUserData.usersWhoWatchMeUserIds
+              )
+                ? updatedUserData.usersWhoWatchMeUserIds
+                : Object.keys(updatedUserData.usersWhoWatchMeUserIds);
+
+              watchedCount.textContent = updatedWatcherIds.length;
+
+              if (updatedWatcherIds.length > 0) {
+                watchedByList.innerHTML = "<li>Updating watchers...</li>";
+                const updatedWatcherPromises = updatedWatcherIds.map(
+                  (watcherId) => {
+                    return fetchUserInfo(watcherId)
+                      .then((watcherData) => ({
+                        id: watcherId,
+                        name: watcherData.name || `User ${watcherId}`,
+                      }))
+                      .catch((error) => ({
+                        id: watcherId,
+                        name: `User ${watcherId}`,
+                      }));
+                  }
+                );
+
+                Promise.all(updatedWatcherPromises).then((watchers) => {
+                  watchedByList.innerHTML = "";
+
+                  watchers.forEach((watcher) => {
+                    const listItem = document.createElement("li");
+                    listItem.innerHTML = `<span class="watcher-name" data-user-id="${watcher.id}">${watcher.name}</span>`;
+                    listItem
+                      .querySelector(".watcher-name")
+                      .addEventListener("click", () => {
+                        showUserProfile(watcher.id);
+                      });
+
+                    watchedByList.appendChild(listItem);
+                  });
+                });
+              } else {
+                watchedByList.innerHTML = "";
+                const listItem = document.createElement("li");
+                listItem.textContent = "No watchers yet";
+                watchedByList.appendChild(listItem);
+              }
+            })
+        });
 
         profileActions.appendChild(watchButton);
       }
